@@ -54,7 +54,10 @@
   gtag('config', 'G-3JV4HCZD6N');
 </script>
 <!-- PeerJS intégré directement -->
-<style>html,body{background:#07040f;margin:0}</style>
+<style>html,body{background:#07040f;margin:0}/* Tapis de la maquette validée : les cartes restent des éléments interactifs. */
+.main-table{background-image:url('table-equilibre.webp') !important;}
+.pilier-card{min-width:0 !important;}
+</style>
 <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src * 'self' 'unsafe-inline' 'unsafe-eval'; connect-src * 'self'; img-src * 'self' data: blob:; style-src * 'self' 'unsafe-inline';"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -11394,12 +11397,18 @@ function ajusterMain(){
   var naturalW=0;
   for(var i=0;i<rows.length;i++)naturalW=Math.max(naturalW,rows[i].scrollWidth||rows[i].offsetWidth);
   var naturalH=g.scrollHeight||g.offsetHeight;
+  // Réserver la place de trois rangs même lorsque des cartes ont été jouées.
+  // Cela évite que les cartes grossissent au fil de la partie.
+  var referenceW=4*110*0.705+3*6.8;
+  var referenceH=102*0.641+97*0.705+99*0.798;
+  naturalW=Math.max(naturalW,referenceW);
+  naturalH=Math.max(naturalH,referenceH);
   var usableW=Math.max(0,t.clientWidth-px-18);
   var usableH=Math.max(0,t.clientHeight-py);
   if(!naturalW||!naturalH||!usableW||!usableH)return;
   // Redimensionner les cartes réelles en fonction de la place SUR le tapis.
   // Sur un écran large, les marges rendent les rangées moins tassées.
-  var fraction=t.clientWidth<600?0.93:0.86;
+  var fraction=t.clientWidth<600?0.93:0.96;
   var inset=Math.max(6,Math.min(20,usableH*0.04));
   var scaleW=Math.min(3.25,usableW*fraction/naturalW);
   var scaleH=Math.max(0.05,(usableH-2*inset-4)/naturalH);
@@ -11455,7 +11464,7 @@ function pilierCard(p,opts={}){
   // ── Rendu LUXE : l'illustration de la maquette, titre et citation gravés dedans ──
   if(PILIER_LUXE[p]){
     const vw0=window.innerWidth||390;
-    const LW={xs:56,sm:84,md:92,lg:110}[size]||92;  // sm=84 : cote de la référence
+    const LW={xs:56,sm:66,md:92,lg:110}[size]||92;  // Dimensions des piliers adaptées à la maquette
     const w=Math.round(LW*(vw0>=600?1.12:1));
     const h=Math.round(w*516/291);   // ratio EXACT de la planche recoupée : gemme comprise, bout de table retiré
     return `<div ${onClick&&!disabled&&!played?'onclick="'+onClick+'"':''}
