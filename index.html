@@ -734,9 +734,9 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
 .duel-response-panel .main-avant>div:nth-child(3n){animation-name:duelCarteBalanceDroite;}
 .duel-response-panel .main-avant>div:nth-child(2n){animation-delay:-1.2s;}
 .duel-response-panel .main-avant>div:nth-child(3n){animation-delay:-2.4s;}
-@keyframes duelCarteBalanceGauche{0%,100%{transform:translateY(8px) rotate(-7deg)}50%{transform:translateY(-9px) rotate(-1deg)}}
-@keyframes duelCarteBalanceCentre{0%,100%{transform:translateY(-1px) rotate(-2deg)}50%{transform:translateY(-13px) rotate(3deg)}}
-@keyframes duelCarteBalanceDroite{0%,100%{transform:translateY(-1px) rotate(3deg)}50%{transform:translateY(-11px) rotate(8deg)}}
+@keyframes duelCarteBalanceGauche{0%,100%{transform:translateY(8px) rotate(-10deg)}50%{transform:translateY(-9px) rotate(-6deg)}}
+@keyframes duelCarteBalanceCentre{0%,100%{transform:translateY(-1px) rotate(-3deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+@keyframes duelCarteBalanceDroite{0%,100%{transform:translateY(-1px) rotate(6deg)}50%{transform:translateY(-11px) rotate(10deg)}}
 @media (min-width:700px){.duel-response-panel .main-avant{flex-wrap:nowrap;}}
 .duel-response-panel .main-avant>div:active{animation-play-state:paused;}
 
@@ -11916,7 +11916,7 @@ function carteK(c,opts,k,h){
 }
 // Combien agrandir les cartes du combo, selon leur nombre.
 function kAvant(n){ return n<=1?1.28:n===2?1.22:n===3?0.95:n===4?0.74:0.62; }
-function kAvantDuel(n){ return n<=1?1.68:n===2?1.52:n===3?1.30:n===4?1.18:0.90; }
+function kAvantDuel(n){ return n<=1?1.82:n===2?1.68:n===3?1.55:n===4?1.45:1.02; }
 
 // Joker aplati : plus large que haut. Échelle uniforme, le bas est rogné et fondu.
 function jokerPlat(j,onClick){
