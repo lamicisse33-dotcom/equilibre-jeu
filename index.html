@@ -721,6 +721,15 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
 .main-avant{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px}
 .main-avant>div{animation:mainAvance .30s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes mainAvance{from{opacity:0;transform:translateY(24px) scale(.72)}to{opacity:1;transform:none}}
+/* Duel : la carte active occupe la scène comme une carte posée sur la balance.
+   L'effet reste purement visuel : aucune carte ni règle n'est modifiée. */
+.duel-response-panel{min-height:clamp(270px,34vh,430px);display:flex;flex-direction:column;justify-content:center;
+  background:radial-gradient(ellipse at 50% 42%,rgba(113,73,190,.22),rgba(45,27,105,.48) 58%,rgba(22,13,55,.62));}
+.duel-response-panel .main-avant{min-height:clamp(210px,27vh,350px);align-items:center;gap:clamp(10px,2vw,22px);padding:14px 8px 18px;}
+.duel-response-panel .main-avant>div{animation:duelCarteBalance 5.2s ease-in-out infinite;transform-origin:50% 88%;}
+.duel-response-panel .main-avant>div:nth-child(2n){animation-delay:-2.6s;}
+@keyframes duelCarteBalance{0%,100%{transform:translateY(0) rotate(-2.2deg)}50%{transform:translateY(-7px) rotate(2.2deg)}}
+.duel-response-panel .main-avant>div:active{animation-play-state:paused;}
 
 /* Les autres reculent pour faire de la place */
 .main-arriere{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;
@@ -10293,7 +10302,7 @@ function renderDuelJeu(app){
         if(!_myFan) cartesValides=cartesValides.concat([carteFantome(gs.cb)]);
       }
       html+=header
-        +'<!--HAND--><div class="card" style="padding:14px">';
+        +'<!--HAND--><div class="card duel-response-panel" style="padding:14px">';
       if(maRep!==null&&maRep!==undefined&&maRep!==false){
         // Déjà joué — afficher MA carte + points tout de suite, puis attendre l'adversaire
         html+='<div style="text-align:center;padding:16px">'
@@ -10335,7 +10344,7 @@ function renderDuelJeu(app){
               +' disponibles après les réponses</div>';
           }
           // Les cartes du combo demandé s'avancent, agrandies selon leur nombre.
-          var _kAv=kAvant(cartesValides.length);
+          var _kAv=kAvantDuel(cartesValides.length);
           html+='<div style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:2px;text-align:center">'
             +'✅ Vos cartes — <strong style="color:var(--goldL)">'+(gs.cb||"")+'</strong></div>'
             +'<div class="main-avant" style="padding:4px 0 10px">'
@@ -11898,6 +11907,7 @@ function carteK(c,opts,k,h){
 }
 // Combien agrandir les cartes du combo, selon leur nombre.
 function kAvant(n){ return n<=1?1.28:n===2?1.22:n===3?0.95:n===4?0.74:0.62; }
+function kAvantDuel(n){ return n<=1?1.44:n===2?1.30:n===3?1.00:n===4?0.77:0.63; }
 
 // Joker aplati : plus large que haut. Échelle uniforme, le bas est rogné et fondu.
 function jokerPlat(j,onClick){
