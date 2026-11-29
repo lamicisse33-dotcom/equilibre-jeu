@@ -15665,19 +15665,10 @@ function renderMenu(app){
         font-family:'Cinzel',serif;font-size:12.5px;font-weight:900;letter-spacing:1px">
         ■ ARRÊTER LA DÉMO — Mila joue à ta place</button>`:""}
       <div style="position:relative;display:flex;align-items:center;margin-bottom:10px;min-height:18px">
-        <div style="font-size:9px;color:var(--muted);letter-spacing:3px;flex-shrink:0;position:relative;z-index:2">⚔️ JOUER</div>
+        <div style="font-size:9px;color:var(--muted);letter-spacing:3px;flex-shrink:0;position:relative;z-index:2">⚔️ MODES DE JEU</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px">
         <!-- 3 plaques ciselées (fresques : images de la Campagne) -->
-        <div class="plq-img">
-          <button class="plq-in2 pl-jouer" onclick="G.startJeu(false)">
-            
-            <span style="min-width:0;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1">
-              <span class="plq-titre">JOUER</span>
-              <span class="plq-sous">Une partie contre l'IA</span>
-            </span>
-          </button>
-        </div>
         <div class="plq-img">
           <button class="plq-in2 pl-campagne" onclick="S.ecran='campagne';render()">
             
@@ -15742,29 +15733,20 @@ function renderMenu(app){
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
         <button class="mtuile2 pl-t1" onclick="S.ecran='classement';render()"><span>Classement</span></button>
         <button class="mtuile2 pl-t2" onclick="S.ecran='statistiques';render()"><span>Stats</span></button>
-        <button class="mtuile2 pl-t3" onclick="contactEmail()"><span>Contact</span></button>
         <button class="mtuile2 pl-t4" onclick="S.ecran='defis';render()"><span>Défis (${S.defisDone?S.defisDone.length:0}/${DEFIS.length})</span></button>
-        <button class="mtuile2 pl-t5" onclick="S.ecran='badges';render()"><span>(${S.badgesTotal?S.badgesTotal.length:0}/${BADGES.length})</span></button>
-        <button class="mtuile2 pl-t6" onclick="S.ecran='themes';render()"><span>Boutique</span></button>
-        <button class="mtuile2 pl-t2" onclick="S.ecran='parrainage';render()"><span>🤝 Parrainage</span></button>
-        <!-- Ces deux tuiles réutilisent des fonds déjà pris (6 images pour
-             9 tuiles) : leur emblème d'origine faisait doublon avec Badges et
-             Boutique. On le masque par un calque et on pose le nôtre. -->
         <button class="mtuile2 pl-t5" onclick="S.ecran='legende';render()" style="position:relative">
           <span style="position:absolute;left:0;right:0;top:14%;height:44%;display:flex;align-items:center;justify-content:center;
             background:radial-gradient(ellipse at center,rgba(26,15,56,0.97) 58%,rgba(26,15,56,0) 78%);font-size:30px">⚖️</span>
           <span>Légende</span></button>
-
+        <button class="mtuile2 pl-t6" onclick="S.ecran='collection';render()"><span>Collection (${(S.cartesVues?S.cartesVues.length:0)}/${REPONSES.length})</span></button>
       </div>
-      <button class="mlame2 pl-lame" onclick="S.ecran='collection';render()">
-        <span>Collection — ${(S.cartesVues?S.cartesVues.length:0)}/${REPONSES.length} cartes</span>
-      </button>
-      <button class="mlame2 pl-lame2" onclick="S.ecran='apropos';render()">
-        <span>À propos — le couple KHALAM</span>
-      </button>
-      <button class="mlame2 rouge pl-lameR" onclick="S.ecran='regles';render()">
-        <span>Comment jouer — Les Règles &amp; Les 4 Piliers</span>
-      </button>
+      <div style="text-align:center;font-size:10px;color:var(--muted);letter-spacing:1px;padding:6px 0 2px;opacity:.85">
+        <button onclick="S.ecran='regles';render()" style="border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:2px 6px">Règles</button>
+        <span>·</span>
+        <button onclick="S.ecran='apropos';render()" style="border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:2px 6px">À propos</button>
+        <span>·</span>
+        <button onclick="contactEmail()" style="border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:2px 6px">Contact</button>
+      </div>
     </div>
 
     <!-- ══ PENSÉE DU JOUR ══ -->

@@ -12,7 +12,7 @@
    - HTML : réseau d'abord (tes mises à jour s'appliquent en ligne), repli cache hors-ligne.
    - Icônes/manifeste : cache d'abord.
    Pense à changer VERSION quand tu déploies une nouvelle version du jeu. */
-const VERSION = "equilibre-v98-49-fantome-sage";
+const VERSION = "equilibre-v98-50-menu-allege";
 const SHELL = [
   "./",
   "./index.html",
