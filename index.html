@@ -723,9 +723,12 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
 @keyframes mainAvance{from{opacity:0;transform:translateY(24px) scale(.72)}to{opacity:1;transform:none}}
 /* Duel : la carte active occupe la scène comme une carte posée sur la balance.
    L'effet reste purement visuel : aucune carte ni règle n'est modifiée. */
-.duel-response-panel{min-height:clamp(270px,34vh,430px);display:flex;flex-direction:column;justify-content:center;
-  background:radial-gradient(ellipse at 50% 42%,rgba(113,73,190,.22),rgba(45,27,105,.48) 58%,rgba(22,13,55,.62));}
-.duel-response-panel .main-avant{min-height:clamp(210px,27vh,350px);align-items:center;gap:clamp(10px,2vw,22px);padding:14px 8px 18px;}
+.duel-response-panel{position:relative;overflow:hidden;min-height:clamp(300px,38vh,470px);display:flex;flex-direction:column;justify-content:center;
+  border:2px solid var(--gold) !important;border-radius:20px !important;
+  background:radial-gradient(ellipse at 50% 38%,rgba(83,61,156,.38),rgba(31,23,82,.82) 62%,rgba(9,8,27,.96));
+  box-shadow:inset 0 0 0 1px rgba(240,208,96,.18),inset 0 -30px 70px rgba(0,0,0,.34),0 12px 28px rgba(0,0,0,.42);}
+.duel-response-panel::before{content:"";position:absolute;left:6%;right:6%;bottom:18%;height:1px;background:linear-gradient(90deg,transparent,rgba(240,208,96,.35),transparent);box-shadow:0 0 18px rgba(240,208,96,.18);pointer-events:none;}
+.duel-response-panel .main-avant{position:relative;z-index:1;min-height:clamp(235px,30vh,385px);align-items:center;gap:clamp(14px,2.4vw,28px);padding:18px 8px 24px;perspective:1000px;}
 .duel-response-panel .main-avant>div{animation:duelCarteBalance 5.2s ease-in-out infinite;transform-origin:50% 88%;}
 .duel-response-panel .main-avant>div:nth-child(2n){animation-delay:-2.6s;}
 @keyframes duelCarteBalance{0%,100%{transform:translateY(0) rotate(-2.2deg)}50%{transform:translateY(-7px) rotate(2.2deg)}}
@@ -11907,7 +11910,7 @@ function carteK(c,opts,k,h){
 }
 // Combien agrandir les cartes du combo, selon leur nombre.
 function kAvant(n){ return n<=1?1.28:n===2?1.22:n===3?0.95:n===4?0.74:0.62; }
-function kAvantDuel(n){ return n<=1?1.44:n===2?1.30:n===3?1.00:n===4?0.77:0.63; }
+function kAvantDuel(n){ return n<=1?1.52:n===2?1.36:n===3?1.04:n===4?0.80:0.65; }
 
 // Joker aplati : plus large que haut. Échelle uniforme, le bas est rogné et fondu.
 function jokerPlat(j,onClick){
