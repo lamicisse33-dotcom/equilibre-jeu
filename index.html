@@ -15302,9 +15302,6 @@ function renderLegende(app){
       <button class="btn-ghost" style="width:auto;padding:8px 14px" onclick="S.ecran='menu';render()">←</button>
       <h2 style="font-family:'Cinzel',serif;color:var(--goldL);font-size:20px">⚖️ Légende KHALAM</h2>
     </div>
-    <div style="font-size:10px;color:var(--muted);letter-spacing:1px;margin:0 0 4px 54px">${_fmtMontant(LEGENDE_TOTAL)} F CFA · ${LEGENDE_TRANCHES} tranches de ${_fmtMontant(LEGENDE_MONTANT)} F</div>
-    <div style="font-size:10px;color:${_legendeOuverte()?'#F0D060':'#e05555'};margin:0 0 14px 54px">${_legendeOuverte()?'⏳ Jusqu\'au '+LEGENDE_FIN_TXT:'⛔ Close depuis le '+LEGENDE_FIN_TXT}</div>
-    ${corps}
     <div style="margin-top:18px;font-size:10px;color:var(--gold);letter-spacing:2px;margin-bottom:8px">✦ LA VOIE</div>
     ${NIVEAUX.slice().reverse().map(function(n){
       var ok=xp>=n.min;
@@ -15315,8 +15312,6 @@ function renderLegende(app){
         +'<span style="flex:1;font-size:12px;color:'+(ok?n.color:"var(--muted)")+'">'+n.label+'</span>'
         +'<span style="font-size:10.5px;color:var(--muted)">'+_fmtMontant(n.min)+' XP</span></div>';
     }).join("")}
-    <div style="font-size:9.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5">
-      Un seul encaissement par joueur.<br>Tout profil manifestement anormal est écarté.</div>
   </div></div>`;
 }
 function _legOperateur(el,op){
@@ -15765,12 +15760,7 @@ function renderMenu(app){
           <span style="position:absolute;left:0;right:0;top:14%;height:44%;display:flex;align-items:center;justify-content:center;
             background:radial-gradient(ellipse at center,rgba(26,15,56,0.97) 58%,rgba(26,15,56,0) 78%);font-size:30px">⚖️</span>
           <span>Légende</span></button>
-        <button class="mtuile2 pl-t6" onclick="_encaissement()" style="position:relative">
-          <span style="position:absolute;left:0;right:0;top:12%;height:48%;display:flex;align-items:center;justify-content:center;
-            background:radial-gradient(ellipse at center,rgba(26,15,56,0.97) 62%,rgba(26,15,56,0) 80%);
-            font-family:'Cinzel',serif;font-weight:900;font-size:15px;color:#6fe3a0;
-            text-shadow:0 2px 6px rgba(0,0,0,0.9)">${_fmtMontant(LEGENDE_TOTAL)}<br>F CFA</span>
-          <span>${_legendeAtteinte()?"⚖️ Encaisser !":"Encaissement"}</span></button>
+
       </div>
       <button class="mlame2 pl-lame" onclick="S.ecran='collection';render()">
         <span>Collection — ${(S.cartesVues?S.cartesVues.length:0)}/${REPONSES.length} cartes</span>
