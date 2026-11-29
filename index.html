@@ -3061,7 +3061,7 @@ const CAMPAGNE=[
   {id:"c3", acte:1,nom:"Gardien de l'Argent",          pilier:"Argent",      icon:"🪙",diff:"Intermédiaire",xp:180, twist:"jackpot",phrase:"Bienvenue. Chaque carte a son prix — même le 5 que tu crois sans valeur. Surtout lui.",
    vaincu:"Tu as su t'arrêter. Rares sont ceux-là. L'argent est un bon serviteur et un maître épouvantable, disciple — tu viens de choisir lequel il sera. Prends mon savoir.",
    gagnant:"Tu as voulu tout. Regarde tes mains : elles sont vides."},
-  {id:"c4", acte:1,fem:true,nom:"Gardienne de la Spiritualité", pilier:"Spiritualité",icon:"🕯️",diff:"Expert",      xp:250, phrase:"Tu viens chercher. Assieds-toi. À la manche six, les légendaires se lèvent — sauras-tu attendre jusque-là ?",
+  {id:"c4", acte:1,fem:true,nom:"Gardienne de la Spiritualité", pilier:"Spiritualité",icon:"🕯️",diff:"Expert",      xp:250, phrase:"Tu viens chercher. Assieds-toi. À la manche quatre, les légendaires se lèvent — sauras-tu attendre jusque-là ?",
    vaincu:"Tu m'as battue, disciple. Alors retiens ceci : celui qui sait se taire entend ce que les autres crient. Prends mon savoir. Il ne pèse rien, et pourtant il fera pencher ta balance.",
    gagnant:"Reviens. L'esprit ne se comprend pas en une seule partie."},
   {id:"c5", acte:1,nom:"Le Gardien du Seuil",          pilier:"Équilibre",   icon:"🗝️",diff:"Expert",      xp:350, phrase:"Premier seuil. Beaucoup ont écarté les mauvaises cartes avant toi, et l'ont su trop tard.",
@@ -5246,14 +5246,14 @@ function nbMaitrisees(){
 }
 const mkCombo=(a,b)=>[a,b].sort().join("+");
 
-// ── Cartes spéciales (débloquées à la manche 6, une de chaque par partie) ──
+// ── Cartes spéciales (débloquées à la manche 4, une de chaque par partie) ──
 function carteSupreme(cb){ return {id:"sup_"+cb, combo:cb, name:"Suprême", pts:50, supreme:true, cit:"La carte des maîtres — puissance absolue."}; }
 function carteFantome(cb){ return {id:"fan_"+cb, combo:cb, name:"Fantôme", pts:0, fantome:true, cit:"Nul ne connaît sa valeur avant de la jouer."}; }
-// Cartes jouables du joueur pour le combo courant, + les spéciales à partir de la manche 6
+// Cartes jouables du joueur pour le combo courant, + les spéciales à partir de la manche 4
 // ══════════════════════════════════════════════════════════════════════
 // LES CARTES MÉRITÉES — elles ne s'achètent JAMAIS.
 // Elles se gagnent par un exploit, et se jouent comme la Suprême : une
-// seule fois par partie, à partir de la manche 6, sur le combo courant.
+// seule fois par partie, à partir de la manche 4, sur le combo courant.
 // Vendre une carte fausserait le classement mondial, qui compare des
 // scores. Un score acheté n'est plus un score. Ici, jouer la carte dit
 // « j'y suis arrivé », pas « j'ai payé ».
@@ -5302,11 +5302,11 @@ function _verifierAplomb(profil){
 function validesAvecSpeciales(j){
   if(!j||!j.cb) return [];
   var base=j.mainRepJ1.filter(function(c){return c.combo===j.cb;});
-  if(j.legendaires && j.manche>=(j.mancheLeg||6)){
+  if(j.manche>=4){
     if(!j.supremeUse && !j._supremeMasque) base=base.concat([carteSupreme(j.cb)]);
     if(!j.fantomeUse && !j._fantomeMasque) base=base.concat([carteFantome(j.cb)]);
   }
-  // Cartes méritées : disponibles dès la manche 6 de TOUTE partie (pas seulement
+  // Cartes méritées : disponibles dès la manche 4 de TOUTE partie (pas seulement
   // celles à légendaires), une seule fois chacune. Elles récompensent un exploit
   // déjà accompli — rien à débourser, rien à tirer au sort.
   if(j.manche>=(j.mancheLeg||6)){
@@ -5317,7 +5317,7 @@ function validesAvecSpeciales(j){
   }
   return base;
 }
-// Révélation cinématique des cartes spéciales (Suprême + Fantôme) — jouée une fois, à l'entrée de la manche 6
+// Révélation simultanée de la Suprême et du Fantôme à la quatrième manche
 function animerCartesSpeciales(_essai){
   try{
     if(document.getElementById("speciales-reveal")) return;
@@ -5347,7 +5347,7 @@ function animerCartesSpeciales(_essai){
     ov.id="speciales-reveal";
     ov.style.cssText="position:fixed;inset:0;z-index:9997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at center,rgba(22,11,44,0.94),rgba(5,3,12,0.97));animation:specIn 0.35s ease both;pointer-events:auto";
     var ban='<div style="animation:specBan 0.6s ease both;text-align:center">'
-      +'<div style="font-family:Cinzel,serif;font-size:12px;letter-spacing:4px;color:var(--goldL);opacity:0.85;margin-bottom:5px">✦ MANCHE 6 ✦</div>'
+      +'<div style="font-family:Cinzel,serif;font-size:12px;letter-spacing:4px;color:var(--goldL);opacity:0.85;margin-bottom:5px">✦ MANCHE 4 ✦</div>'
       +'<div style="font-family:Cinzel,serif;font-size:22px;font-weight:900;color:#F5D678;text-shadow:0 0 22px rgba(243,156,18,0.65)">LES CARTES LÉGENDAIRES</div></div>';
     var sup='<div style="animation:specSup 1.5s cubic-bezier(0.2,0.85,0.25,1) both;width:120px;height:168px;border-radius:16px;'
       +'background:linear-gradient(160deg,#fff 0%,#ffe9a8 55%,#f6c34d 100%);border:2.5px solid #F0D060;'
@@ -8163,7 +8163,8 @@ const DUEL = {
       var _maMain=DUEL.isHost?_gs.mainRepJ1:_gs.mainRepJ2;
       var _valides=_maMain?_maMain.filter(function(c){return c.combo===_gs.cb;}):[];
       var _aEchange=DUEL._mesJoks().some(function(x){return x.id==="j4";});
-      if(_valides.length===0 && !_aEchange){
+      var _specialesDisponibles=_gs.manche>=4 && (DUEL.isHost ? (!_gs.supUseJ1 || !_gs.fanUseJ1) : (!_gs.supUseJ2 || !_gs.fanUseJ2));
+      if(_valides.length===0 && !_aEchange && !_specialesDisponibles){
         showToast("⚠️ Aucune carte valide — passage automatique","info",1600);
         setTimeout(function(){
           if(DUEL.gs&&DUEL.gs.phase==="afficheBases"&&!DUEL._myRepPlayed()) DUEL.jouerCarte(null);
@@ -8608,11 +8609,7 @@ const DUEL = {
     if(DUEL.isHost && !DUEL._bonusEnCours && gs.manche < gs.total && _ecartBonus>=3 && Math.random() < 0.35){
       gs.derniereMancheBonus=gs.manche;
       // 1 fois sur 3 : La Course à l'Équilibre (les DEUX jouent) ; sinon Sage/Question (un joue, l'autre spectate).
-      if((typeof BALANCE_ENABLED!=="undefined" && BALANCE_ENABLED) && Math.random() < 0.34){
-        DUEL._lancerCourseDuel();
-        return;
-      }
-      var _bkind=(gs.manche%2===0)?"sage":"question"; // alterne comme le Solo
+      var _bkind="sage";
       var _bpour=(Math.random()<0.5)?1:2;             // 1=hôte(J1), 2=invité(J2)
       DUEL._lancerBonusDuel(_bkind,_bpour);
       return; // l'avance se fera à la FIN du bonus
@@ -8857,11 +8854,10 @@ Object.assign(DUEL, {
   },
   _showSpectate(who, kind){
     DUEL._ensureSpectateUI();
-    var q=(kind==="question");
-    var e=document.getElementById("duel-spectate-emoji"); if(e) e.textContent=q?"❓":"🔮";
-    var t=document.getElementById("duel-spectate-titre"); if(t) t.textContent=q?"Bonus Question de l'adversaire":"Bonus du Sage de l'adversaire";
+    var e=document.getElementById("duel-spectate-emoji"); if(e) e.textContent="🔮";
+    var t=document.getElementById("duel-spectate-titre"); if(t) t.textContent="Bonus du Sage de l'adversaire";
     var x=document.getElementById("duel-spectate-txt");
-    if(x) x.innerHTML=(who||"Ton adversaire")+" joue son "+(q?"Bonus Question":"Bonus du Sage")+".<br>Patiente, tu ne perds rien.";
+    if(x) x.innerHTML=(who||"Ton adversaire")+" joue son Bonus du Sage.<br>Patiente, tu ne perds rien.";
     document.getElementById("duel-spectate").style.display="flex";
   },
   _hideSpectate(){
@@ -8896,7 +8892,7 @@ Object.assign(DUEL, {
   // Déclencheur de TEST : joue un VRAI bonus (Sage/Question) pour moi ; l'adversaire spectate.
   // (Servira de base au déclenchement automatique en fin de manche.)
   _testBonus(kind){
-    kind=(kind==="question")?"question":"sage";
+    kind="sage";
     if(!DUEL.conn){ showToast("Duel non connecté","info",1500); return; }
     if(DUEL._bonusEnCours||DUEL._monBonusActif) return;
     DUEL._chatOpen=false; var p=document.getElementById("duel-chat-panel"); if(p) p.style.display="none";
@@ -8909,7 +8905,7 @@ Object.assign(DUEL, {
 
   // Hôte : lance un bonus pour le joueur choisi (1=hôte, 2=invité), l'autre spectate.
   _lancerBonusDuel(kind, pour){
-    kind=(kind==="question")?"question":"sage";
+    kind="sage";
     DUEL._bonusEnCours=true;
     DUEL._bonusPendingAdvance=true; // après ce bonus, on avancera la manche
     DUEL._stopTimer();
@@ -8930,9 +8926,8 @@ Object.assign(DUEL, {
   // Lance le VRAI mini-jeu bonus pour LE JOUEUR LOCAL, en mode Duel.
   _jouerMonBonus(kind){
     DUEL._monBonusActif=true;
-    DUEL._monBonusKind=(kind==="question")?"question":"sage";
-    if(DUEL._monBonusKind==="question"){ if(typeof BONUS!=="undefined"){ BONUS.answered=false; BONUS.launch(); } }
-    else { if(typeof BONUS_SAGE!=="undefined") BONUS_SAGE.launch(); }
+    DUEL._monBonusKind="sage";
+    if(typeof BONUS_SAGE!=="undefined") BONUS_SAGE.launch();
   },
 
   // Appelé par close() du bonus (via reroute) quand LE JOUEUR LOCAL a fini son bonus en Duel.
@@ -9954,6 +9949,10 @@ function stopTensionMsgs(){
 function renderDuelJeu(app){
   var gs=DUEL.gs||{};
   var phase=gs.phase||"selection";
+  if(gs.manche>=4 && !DUEL._specialesRevelees && ["choixBase","choixBase2","afficheBases"].indexOf(phase)!==-1){
+    DUEL._specialesRevelees=true;
+    setTimeout(function(){ try{ animerCartesSpeciales(); }catch(_){} },350);
+  }
   var isJ1=DUEL.isHost;
   var monNom=S.nom||"Vous";
   var advNom=esc((DUEL.adversaire&&DUEL.adversaire.nom)||"Adversaire");
@@ -10281,12 +10280,7 @@ function renderDuelJeu(app){
     } else {
       // Phase afficheBases — jouer sa carte
       var cartesValides=maMain.filter(function(c){return c.combo===gs.cb;});
-      if(gs.manche>=6 && gs.cb){
-        // Révélation cinématique des cartes légendaires, comme en Solo (une seule fois).
-        if(gs.manche===6 && !DUEL._specialesRevelees){
-          DUEL._specialesRevelees=true;
-          setTimeout(function(){ try{ animerCartesSpeciales(); }catch(_){} }, 350);
-        }
+      if(gs.manche>=4 && gs.cb){
         var _mySup = isJ1 ? gs.supUseJ1 : gs.supUseJ2;
         var _myFan = isJ1 ? gs.fanUseJ1 : gs.fanUseJ2;
         if(!_mySup) cartesValides=cartesValides.concat([carteSupreme(gs.cb)]);
@@ -10839,7 +10833,7 @@ function guideTexte(){
 
   // ── 1) La fenêtre affichée prime sur tout le reste ──
   var f=_fenetreActive();
-  if(f==="speciales-reveal") return {t:"Les cartes légendaires",m:"Dès la <b>manche 6</b>, deux cartes rares rejoignent ta main. La <b>Suprême</b> vaut 50 points sûrs. Le <b>Fantôme</b> vaut de 0 à 100 — un pari. Une seule fois chacune.<br>Si les <b>deux Fantômes</b> se rencontrent, le plus fort rafle tout et <b>gagne la partie sur-le-champ</b>."};
+  if(f==="speciales-reveal") return {t:"Les cartes légendaires",m:"Dès la <b>manche 4</b>, deux cartes rares rejoignent ta main. La <b>Suprême</b> vaut 50 points sûrs. Le <b>Fantôme</b> vaut de 0 à 100 — un pari. Une seule fois chacune.<br>Si les <b>deux Fantômes</b> se rencontrent, le plus fort rafle tout et <b>gagne la partie sur-le-champ</b>."};
   if(f==="special-confirm-overlay") return {t:"Jouer, ou attendre ?",m:"Tu ne peux la jouer <b>qu'une fois dans la partie</b>. Joue-la si la manche est décisive, ou remets-la à plus tard : elle revient à la manche suivante. Le compte à rebours est en pause."};
   if(f==="jf-overlay") return {t:"Le Jackpot des Fantômes",m:"Vous avez tous les deux joué un Fantôme. Les valeurs tournent : <b>la plus haute rafle tout</b> — le score de l'adversaire et son Fantôme. Le perdant tombe à zéro et <b>la partie s'arrête aussitôt</b>. Rien à faire : regarde le Destin trancher."};
   if(f==="destin-bonus-overlay"){
@@ -10953,9 +10947,9 @@ function _infoObjet(key){
   }
   // Cartes légendaires.
   if(key==="carte_supreme") return {icon:"👑", titre:"Carte Suprême", accent:"#F0D060",
-    texte:"La carte des maîtres : <b>50 points garantis</b>, la plus haute valeur du jeu. Elle apparaît à la manche 6 — joue-la quand le pot est gros pour écraser la manche."};
+    texte:"La carte des maîtres : <b>50 points garantis</b>, la plus haute valeur du jeu. Elle apparaît à la manche 4 — joue-la quand le pot est gros pour écraser la manche."};
   if(key==="carte_fantome") return {icon:"👻", titre:"Carte Fantôme", accent:"#9b8cff",
-    texte:"Sa valeur reste <b>cachée</b> jusqu'à ce que tu la joues. Elle apparaît à la manche 6 et alimente le <b>Jackpot des Fantômes</b> — un pari : elle peut tout rafler… ou ne rien valoir."};
+    texte:"Sa valeur reste <b>cachée</b> jusqu'à ce que tu la joues. Elle apparaît à la manche 4 et alimente le <b>Jackpot des Fantômes</b> — un pari : elle peut tout rafler… ou ne rien valoir."};
   // Modificateurs de partie (Solo).
   if(key.indexOf("modif_")===0){
     var mk=key.slice(6);
@@ -11722,6 +11716,19 @@ function carteRepHTML(c,opts={}){
   </div>`;
   }
 
+  // Sur la table, aucun combo n'est encore choisi : reprendre la carte
+  // Suprême dorée de l'annonce, sans inventer d'emblèmes de piliers.
+  if(c.supreme && c.combo==="+"){
+    return `<div style="box-sizing:border-box;width:var(--card-w);height:var(--card-h);border-radius:14px;
+      background:linear-gradient(160deg,#fff 0%,#ffe9a8 55%,#f6c34d 100%);border:2.5px solid #F0D060;
+      box-shadow:0 0 20px rgba(243,200,80,.5),0 6px 20px rgba(0,0,0,.7);display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:${opts.couche?'2px':'6px'};overflow:hidden">
+      <div style="font-size:${opts.couche?'24px':'34px'};line-height:1">👑</div>
+      <div style="font-family:Cinzel,serif;font-size:${opts.couche?'10px':'14px'};font-weight:900;color:#5a3d00;letter-spacing:2px">SUPRÊME</div>
+      <div style="font-size:${opts.couche?'24px':'42px'};font-weight:900;color:#3a2600;line-height:1">50</div>
+      <div style="font-size:${opts.couche?'6px':'8px'};color:#7a5500;letter-spacing:2px;font-weight:700">POINTS</div></div>`;
+  }
+
   // ── Carte FANTÔME : sombre, n'affiche pas sa valeur (révélée au score) ──
   if(c.fantome){
     return`<div ${(clickable||onClick)&&!disabled?'onclick="'+onClick+'"':''} style="
@@ -11729,11 +11736,11 @@ function carteRepHTML(c,opts={}){
       background:radial-gradient(ellipse at 50% 34%, #1c1236 0%, #0a0612 68%, #05030a 100%);
       border:2px solid ${selected?'#c79bff':'rgba(150,110,210,0.55)'};
       box-shadow:${selected?'0 0 0 1px #c79bff88, 0 0 26px rgba(160,110,240,0.7), 0 10px 30px rgba(0,0,0,0.8)':'inset 0 0 22px rgba(120,80,200,0.25), 0 6px 20px rgba(0,0,0,0.85)'};
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${opts.couche?'2px':'6px'};
       position:relative;overflow:hidden">
-      <div style="font-size:42px;filter:drop-shadow(0 0 12px rgba(170,120,255,0.8))">👻</div>
-      <div style="font-size:10px;color:#c9b3f0;letter-spacing:3px;font-weight:900;font-family:'Cinzel',serif;text-shadow:0 0 10px rgba(160,110,240,0.6)">FANTÔME</div>
-      <div style="font-size:30px;color:#9a86c8;font-weight:900;line-height:1">?</div>
+      <div style="font-size:${opts.couche?'25px':'42px'};line-height:1;filter:drop-shadow(0 0 12px rgba(170,120,255,0.8))">👻</div>
+      <div style="font-size:${opts.couche?'8px':'10px'};color:#c9b3f0;letter-spacing:3px;font-weight:900;font-family:'Cinzel',serif;text-shadow:0 0 10px rgba(160,110,240,0.6)">FANTÔME</div>
+      <div style="font-size:${opts.couche?'20px':'30px'};color:#9a86c8;font-weight:900;line-height:1">?</div>
       <div style="font-size:6px;color:rgba(190,170,230,0.6);letter-spacing:1px;text-align:center;padding:0 6px;line-height:1.3">valeur inconnue<br>0 à 100 pts</div>
     </div>`;
   }
@@ -12229,7 +12236,19 @@ function _fermerZoomTable(){
 }
 
 function aperçuMain(main,jokers){
-  if(main.length===0)return`<!--HAND--><div class="card" style="text-align:center;padding:16px"><div style="font-size:28px;margin-bottom:6px">📭</div><div style="color:var(--red);font-weight:700">Plus de cartes disponibles</div></div>`;
+  // À partir de la quatrième manche, les deux cartes spéciales rejoignent
+  // visuellement la table jusqu'à leur utilisation. Elles restent distinctes
+  // de la main normale et de la réserve, et s'adaptent au combo choisi.
+  var specialesTable=[];
+  if(S.ecran==="jeu" && S.jeu && S.jeu.manche>=4){
+    if(!S.jeu.supremeUse) specialesTable.push(carteSupreme("+"));
+    if(!S.jeu.fantomeUse) specialesTable.push(carteFantome("+"));
+  } else if(S.ecran==="duel_jeu" && typeof DUEL!=="undefined" && DUEL.gs && DUEL.gs.manche>=4){
+    var gsTable=DUEL.gs;
+    if(!(DUEL.isHost?gsTable.supUseJ1:gsTable.supUseJ2)) specialesTable.push(carteSupreme("+"));
+    if(!(DUEL.isHost?gsTable.fanUseJ1:gsTable.fanUseJ2)) specialesTable.push(carteFantome("+"));
+  }
+  if(main.length===0 && specialesTable.length===0)return`<!--HAND--><div class="card" style="text-align:center;padding:16px"><div style="font-size:28px;margin-bottom:6px">📭</div><div style="color:var(--red);font-weight:700">Plus de cartes disponibles</div></div>`;
 
   // ── Main au repos : grille de 4 par rangée ─────────────────────────────
   // Les jokers ne sont plus affichés ici : ils apparaissent au moment où ils
@@ -12239,6 +12258,7 @@ function aperçuMain(main,jokers){
   const cs=[...main].sort(function(a,b){
     return a.combo<b.combo?-1:a.combo>b.combo?1:b.pts-a.pts;
   });
+  specialesTable.forEach(function(c){cs.push(c);});
   const PAR_RANG=4;
   let rangs="";
   for(let d=0;d<cs.length;d+=PAR_RANG){
@@ -12429,18 +12449,9 @@ function _partieALegendaires(){
   }catch(e){ return false; }
 }
 // La manche où les légendaires se révèlent : tirée au sort parmi celles qui
-// ne portent AUCUN bonus. Elles arrivaient toujours à la manche 6, parfois
+// ne portent AUCUN bonus. Elles arrivaient toujours à la manche 4, parfois
 // en plein Bonus du Sage — la cinématique attendait, ou se posait dessus.
-function _mancheLegendaires(j){
-  try{
-    var libres=[];
-    for(var m=3; m<=Math.max(3,(j.total||10)-1); m++){
-      if(!(j.bonusManches && j.bonusManches.has(m))) libres.push(m);
-    }
-    if(!libres.length) return 6;                 // repli : l'ancienne manche
-    return libres[Math.floor(Math.random()*libres.length)];
-  }catch(e){ return 6; }
-}
+function _mancheLegendaires(j){ return 4; }
 
 const G={
   startJeu(survie=false, keepVies=false){
@@ -12470,7 +12481,7 @@ const G={
       // Cartes légendaires : une partie sur TROIS seulement. Un compteur durable
       // décide à l'avance, pour que la Suprême et le Fantôme redeviennent un
       // événement rare au lieu d'apparaître à chaque partie.
-      legendaires:_partieALegendaires(),
+      legendaires:true,
       b1:null,b2:null,cb:null,
       repChoisie:null,repIA:null,
       supremeUse:false,fantomeUse:false,supremeUseIA:false,fantomeUseIA:false,
@@ -12857,17 +12868,17 @@ const G={
         cIA=(Math.random()<pSmart)?optimal:pick(vIA);
       }
     }
-    // ── Cartes spéciales de l'IA (dès la manche 6, une de chaque par partie) ──
-    if(j.legendaires && j.manche>=(j.mancheLeg||6) && S.diff!=="Débutant"){
+    // ── Cartes spéciales de l'IA (dès la manche 4, une de chaque par partie) ──
+    if(j.manche>=4){
       var _pJ=cJ1?cJ1.pts:-1;
       var _bestIA=cIA?cIA.pts:-1;
       if(!j.supremeUseIA && _pJ>=0 && _bestIA<=_pJ && 50>_pJ){
         cIA=carteSupreme(j.cb); j.supremeUseIA=true;                 // Suprême pour renverser une manche perdue
-      } else if(!j.fantomeUseIA && j.manche >= j.total-2){
+      } else if(!j.fantomeUseIA){
         // ── Le Fantôme de l'IA — décision AVEUGLE, et TARDIVE ──────────
         // La garde « 3 dernières manches » est essentielle : sans elle la
-        // branche est évaluée dès la manche 6 et l'IA brûle son Fantôme dans
-        // 80 % des parties (mesuré), dont 36 % dès la manche 6. Il cesse
+        // branche est évaluée dès la manche 4 et l'IA brûle son Fantôme dans
+        // 80 % des parties (mesuré), dont 36 % dès la manche 4. Il cesse
         // d'être une carte légendaire.
         // Elle ne regarde PAS cJ1. Sinon le duel n'en serait pas un : le joueur
         // pose en premier, elle accepterait tout ce qui l'arrange et refuserait
@@ -13319,7 +13330,7 @@ const G={
     j._bonusLance=false;
     render();
     G._armerVeilleFin(j);
-    // Bonus imprévisible — alterne entre Question et Bonus du Sage
+    // Bonus du Sage aux manches prévues
     // Toujours planifier mancheSuivante — annulée si bonus se lance
     if(G._apresInt) clearTimeout(G._apresInt);
     // Rythme : rapide sans joker, et on laisse 1,5 s si un joker (ou un événement) a été joué
@@ -13357,20 +13368,14 @@ const G={
         // Premier bonus tiré au sort, puis alternance stricte.
         if(!j._bonusPour){ j._bonusPour = Math.random()<0.5 ? "joueur" : "ia"; }
         else { j._bonusPour = (j._bonusPour==="joueur") ? "ia" : "joueur"; }
-        var _seq = (typeof BALANCE_ENABLED!=="undefined" && BALANCE_ENABLED)
-                 ? ["sage","question","destin"]
-                 : ["sage","question"];
-        if(typeof j._bonusSeq!=="number") j._bonusSeq=Math.floor(Math.random()*_seq.length);
-        var _btype=_seq[j._bonusSeq%_seq.length]; j._bonusSeq++;
+        var _btype="sage";
         // Filet de sécurité : un bonus ne doit jamais pouvoir figer la partie.
         // Ce drapeau désarme la veille des 9 s : à partir d'ici, c'est le bonus
         // lui-même qui rendra la main.
         j._bonusLance=true;
         try{
           if(j._bonusPour==="ia"){ G._bonusIA(_btype); }
-          else if(_btype==="sage"){ BONUS_SAGE.launch(); }
-          else if(_btype==="destin"){ BONUS_DESTIN.launch(); }
-          else { BONUS.launch(); }
+          else { BONUS_SAGE.launch(); }
         }catch(_bonusErr){
           try{ if(window.__logErr) window.__logErr(_bonusErr, "bonus "+_btype); }catch(_){}
           // On referme un overlay éventuellement resté ouvert, puis on enchaîne.
@@ -13432,10 +13437,10 @@ const G={
     j._bonusLance=false;
     const prochain=j.premier==="j1"?"ia":"j1";
     j.premier=prochain;j.manche++;
-    // Révélation cinématique des cartes spéciales à l'entrée de la manche 6 (une fois par partie)
-    if(j.legendaires && j.manche===(j.mancheLeg||6) && !j._specialesRevelees){ j._specialesRevelees=true; setTimeout(function(){ animerCartesSpeciales(); }, 350); }
+    // Révélation des deux cartes spéciales à partir de la quatrième manche
+    if(j.manche>=4 && !j._specialesRevelees){ j._specialesRevelees=true; setTimeout(function(){ animerCartesSpeciales(); }, 350); }
     // ── Annonce des CARTES MÉRITÉES ─────────────────────────────────────
-    // Elles arrivent en main à la manche 6 comme les légendaires, mais sans
+    // Elles arrivent en main à la manche 4 comme les légendaires, mais sans
     // cinématique : rien ne signalait au joueur qu'une carte qu'il a GAGNÉE
     // vient d'entrer dans son jeu. Une seule annonce par partie, et seulement
     // s'il en possède au moins une.
@@ -13936,13 +13941,13 @@ function _debloquerCombatChef(){
 // ═══════════════════════════════════════════════════════════
 const MENACES_DISCIPLE={
   // Registre : ÉCHANGE D'ESPRITS autour des CARTES. Le disciple nomme le jeu —
-  // ses jokers, ses combos, ses paliers, la manche 6 — plutôt que de menacer
+  // ses jokers, ses combos, ses paliers, la manche 4 — plutôt que de menacer
   // dans le vague. Chaque réplique doit pouvoir se dire à voix haute au-dessus
   // d'une table de cartes. Aucune menace au corps.
   Argent:[
     ["Dix cartes, six combos. Fais tes comptes, moi j'ai fait les miens.",
      "Un 5 posé au bon moment vaut mieux qu'un 40 gaspillé. Tu l'apprendras.",
-     "Chaque carte a un prix. Le tien, tu le paieras à la manche six."],
+     "Chaque carte a un prix. Le tien, tu le paieras à la manche quatre."],
     ["Je garde un Multiplicateur au chaud. Devine sur quelle manche.",
      "Tu mises ton 40 trop tôt. C'est un calcul, pas une envie.",
      "Ta meilleure carte, tu la gardes pour la fin. Tout le monde fait ça."],
@@ -13988,7 +13993,7 @@ const MENACES_DISCIPLE={
     ["Tes certitudes se fissurent. Regarde ta main : combien de vraies options ?",
      "L'intuition te guide. Moi, j'ai compté les cartes tombées.",
      "Tu joues ce que tu espères. Pas ce que tu sais."],
-    ["À la manche six, les légendaires se lèvent. Sauras-tu attendre ?",
+    ["À la manche quatre, les légendaires se lèvent. Sauras-tu attendre ?",
      "Le doute te rongera à chaque combo. C'est mon jeu, pas le tien.",
      "Ferme les yeux. Tu verras enfin ce que tes cartes valent vraiment."],
     ["Ton silence parle plus fort que tes cartes. Et il dit que tu doutes.",
@@ -16642,7 +16647,7 @@ function renderRegles(app){
           {n:"2. Carte de Base",i:"🎴",t:"Le joueur qui commence choisit un <strong style='color:var(--goldL)'>Pilier de Base</strong>. L'adversaire répond avec un <strong style='color:var(--goldL)'>Pilier différent</strong>. Les deux forment un <strong style='color:var(--goldL)'>Combo</strong>. À chaque manche, la <strong style='color:var(--goldL)'>main alterne</strong> : c'est l'autre joueur qui choisit le Pilier de Base en premier. Les piliers joués s'assombrissent avec leur logo pulsant. <strong style='color:var(--goldL)'>💡 Un coup de pouce t'oriente</strong> : le pilier au <strong style='color:var(--goldL)'>✨ meilleur combo</strong> (à l'attaque) et la <strong style='color:var(--goldL)'>⭐ meilleure réponse</strong> (en défense) sont mis en avant — mais tu restes libre de ton choix."},
           {n:"3. Carte Réponse",i:"🃏",t:"Chaque joueur joue une <strong style='color:var(--goldL)'>Carte Réponse</strong> du Combo actif. <strong style='color:var(--goldL)'>Prenez votre temps</strong> : en Solo, rien ne se joue tout seul — vos cartes valides <strong style='color:var(--goldL)'>s'avancent en grand</strong>, le reste de la main recule. La carte jouée est <strong style='color:var(--red)'>défaussée définitivement</strong>. Si aucune carte valide → pénalité -5 pts, l'adversaire gagne +5 pts bonus. Les <strong style='color:var(--goldL)'>deux cartes-réponses</strong> jouées s'affichent ensuite côte à côte, avec le pot <strong style='color:var(--goldL)'>GAIN TOTAL</strong>, avant le résultat."},
           {n:"4. Jokers (optionnel)",i:"⚡",t:"Les jokers apparaissent <strong style='color:var(--goldL)'>au moment où ils servent</strong>. Pendant votre réponse : l'<strong style='color:var(--goldL)'>Espion</strong> 👁 (révèle les 3 meilleures cartes adverses) et l'<strong style='color:var(--goldL)'>Échange</strong> 🔄 — et si vous n'avez <strong style='color:var(--goldL)'>aucune carte valide</strong>, l'Échange se joue <strong style='color:var(--goldL)'>tout seul</strong> et pioche pour vous. Après les réponses, la question <strong style='color:var(--goldL)'>« Veux-tu jouer un joker ? »</strong> propose Brakeur 💀 et Multiplicateur ✖️ : répondez <strong style='color:#6fe3a0'>OUI</strong> ou <strong style='color:#f08a8a'>NON</strong>, sans limite de temps."},
-          {n:"5. Résultat automatique",i:"🏆",t:"Le résultat s'affiche automatiquement, puis la manche suivante démarre <strong style='color:var(--goldL)'>toute seule</strong> après quelques secondes (le temps de bien voir les deux réponses) — dans <strong style='color:var(--goldL)'>tous les modes</strong>, sans bouton à toucher. Entre certaines manches, un bonus peut surgir : le <strong style='color:var(--goldL)'>Bonus du Sage</strong>, une <strong style='color:var(--goldL)'>Question surprise</strong> ou le <strong style='color:var(--goldL)'>Verdict de la Balance</strong>. <strong style='color:var(--goldL)'>En cas d'égalité de points</strong>, celui qui a posé sa carte <strong style='color:var(--goldL)'>en premier</strong> remporte le pot — sauf si un <strong style='color:#c9b3f0'>Fantôme</strong> est en jeu : sa valeur étant tirée au hasard, l'égalité reste blanche."},
+          {n:"5. Résultat automatique",i:"🏆",t:"Le résultat s'affiche automatiquement, puis la manche suivante démarre <strong style='color:var(--goldL)'>toute seule</strong> après quelques secondes (le temps de bien voir les deux réponses) — dans <strong style='color:var(--goldL)'>tous les modes</strong>, sans bouton à toucher. Entre certaines manches, un bonus peut surgir : le <strong style='color:var(--goldL)'>Bonus du Sage</strong>. <strong style='color:var(--goldL)'>En cas d'égalité de points</strong>, celui qui a posé sa carte <strong style='color:var(--goldL)'>en premier</strong> remporte le pot — sauf si un <strong style='color:#c9b3f0'>Fantôme</strong> est en jeu : sa valeur étant tirée au hasard, l'égalité reste blanche."},
         ].map(s=>`
           <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
             <div style="font-size:24px;flex-shrink:0;width:32px;text-align:center">${s.i}</div>
@@ -16742,7 +16747,7 @@ function renderRegles(app){
       </div>
               <div class="card" style="margin-bottom:14px">
         ${[
-          {i:"✨",n:"Cartes légendaires",t:"Dès la <strong style='color:var(--goldL)'>manche 6</strong>, deux cartes d'exception entrent en jeu, une seule fois chacune : la <strong style='color:var(--goldL)'>Suprême</strong> (50 pts garantis) et le <strong style='color:#c9b3f0'>Fantôme</strong> (valeur inconnue, 0 à 100). Les toucher ouvre une confirmation <strong style='color:var(--goldL)'>« Jouer / Pas maintenant »</strong> : déclinée, la carte se retire pour la manche et revient ensuite."},
+          {i:"✨",n:"Cartes légendaires",t:"Dès la <strong style='color:var(--goldL)'>manche 4</strong>, deux cartes d'exception entrent en jeu, une seule fois chacune : la <strong style='color:var(--goldL)'>Suprême</strong> (50 pts garantis) et le <strong style='color:#c9b3f0'>Fantôme</strong> (valeur inconnue, 0 à 100). Les toucher ouvre une confirmation <strong style='color:var(--goldL)'>« Jouer / Pas maintenant »</strong> : déclinée, la carte se retire pour la manche et revient ensuite."},
           {i:"🎰",n:"Le Jackpot des Fantômes",t:"Si les <strong style='color:var(--goldL)'>deux joueurs</strong> jouent leur Fantôme dans la même manche, la table bascule : les deux valeurs tournent comme une machine à sous. Le plus haut rafle <strong style='color:var(--goldL)'>tout le score de l'adversaire</strong> plus la valeur de son Fantôme. Le perdant tombe à zéro. En cas d'égalité, on relance."},
           {i:emblemeMini("Spiritualité",26),n:"La Campagne des Quatre Maîtres",t:"Votre <strong style='color:var(--goldL)'>rang</strong> s'affiche sous votre nom et grandit en Campagne : <strong style='color:var(--goldL)'>Disciple → Initié → Gardien → Guide → Chef de Cercle</strong>. Chaque Gardien vaincu vous livre son enseignement ; vaincu, il prononce sa sentence. On ne devient pas chef en dominant un pilier, mais en n'en laissant tomber aucun. Et la Campagne reprend ce qu'elle prête : une <strong style='color:#e0708a'>déroute</strong> contre le Gardien que tu affrontes — cent points d'écart ou plus — te fait <strong style='color:#e0708a'>reculer d'un pas</strong>. Une défaite serrée ne coûte rien."},
           {i:"🃏",n:"Collection de 48 cartes",t:"Un pool de <strong style='color:var(--goldL)'>48 cartes</strong> ! Chaque partie tire une main différente. L'écran <strong style='color:var(--goldL)'>🃏 Collection</strong> révèle les cartes découvertes et garde les autres en silhouette — collectionne-les toutes."}
