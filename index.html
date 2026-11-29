@@ -15747,15 +15747,13 @@ function renderMenu(app){
         <button class="mtuile2 pl-t1" onclick="S.ecran='classement';render()"><span>Classement</span></button>
         <button class="mtuile2 pl-t2" onclick="S.ecran='statistiques';render()"><span>Stats</span></button>
         <button class="mtuile2 pl-t4" onclick="S.ecran='defis';render()"><span>Défis (${S.defisDone?S.defisDone.length:0}/${DEFIS.length})</span></button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
         <button class="mtuile2 pl-t5" onclick="S.ecran='legende';render()" style="position:relative">
           <span style="position:absolute;left:0;right:0;top:14%;height:44%;display:flex;align-items:center;justify-content:center;
             background:radial-gradient(ellipse at center,rgba(26,15,56,0.97) 58%,rgba(26,15,56,0) 78%);font-size:30px">⚖️</span>
           <span>Légende</span></button>
         <button class="mtuile2 pl-t6" onclick="S.ecran='collection';render()"><span>Collection (${(S.cartesVues?S.cartesVues.length:0)}/${REPONSES.length})</span></button>
+        <button class="mtuile2 pl-t6" onclick="S.ecran='themes';render()"><span>🛍️ Boutique</span></button>
       </div>
-      <button class="mtuile2 pl-t6" onclick="S.ecran='themes';render()" style="width:100%;min-height:74px;margin-bottom:8px"><span>🛍️ Boutique · Dos de cartes</span></button>
       <div style="text-align:center;font-size:10px;color:var(--muted);letter-spacing:1px;padding:6px 0 2px;opacity:.85">
         <button onclick="S.ecran='regles';render()" style="border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:2px 6px">Règles</button>
         <span>·</span>
