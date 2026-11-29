@@ -13321,7 +13321,8 @@ const G={
     if(gagnant===1)AUDIO.sfxWin();
     else if(tp==="lose")AUDIO.sfxLose();
     showToast(msg,tp);
-    setTimeout(()=>G.showIADlg(pick(iaPr.dlg[gagnant===1?"perd":gagnant===0&&!j1p&&!iap?"egal":"gagne"])),150);
+    // Les répliques de l'IA étaient répétitives et surchargeaient la table :
+    // le résultat reste visible dans le panneau de manche.
     // ── Carte Fantôme : révélation ralentie + annoncée à voix haute ──
     var _fantJ = cJ1 && cJ1.fantome, _fantIA = cIA && cIA.fantome;
     if(_fantJ) setTimeout(function(){ showToast("👻 Fantôme : "+cJ1.pts+" points !","badge",2400,true); }, 750);
@@ -18579,8 +18580,7 @@ function banniereEvenement(j){
     +'box-shadow:inset 0 0 0 1px rgba(201,162,39,0.5),inset 0 0 0 3px rgba(201,162,39,0.14),0 0 18px '+ev.coul+'33;">'
     +'<span style="position:absolute;left:9px;top:10px;color:rgba(232,200,119,0.8);font-size:9px;letter-spacing:2px">∙≺◇</span>'
     +'<span style="position:absolute;right:9px;top:10px;color:rgba(232,200,119,0.8);font-size:9px;letter-spacing:2px">◇≻∙</span>'
-    +'<div style="font-size:13px;font-weight:900;color:var(--goldL);font-family:\'Cinzel\',serif;letter-spacing:1.5px">'+ev.icon+' '+ev.nom+'</div>'
-    +'<div style="font-size:10px;color:#cbbfd8;margin-top:2px;font-family:\'Crimson Text\',Georgia,serif;font-style:italic">'+ev.desc+'</div></div>';
+    +'<div style="font-size:11px;font-weight:900;color:var(--goldL);font-family:\'Cinzel\',serif;letter-spacing:1px">'+ev.icon+' '+ev.nom+'</div></div>';
 }
 
 function retourMenuDepuisSelection(){
@@ -18657,11 +18657,6 @@ function renderJeu(app){
       if(sc>_suggFScore){ _suggFScore=sc; _suggForce=p; }
     });
     content=`
-      <div style="text-align:center;margin-bottom:9px" class="fade">
-        <div class="mroyal-fleuron" style="margin:0 60px 5px;opacity:0.9"><span>≺✕≻</span></div>
-      <div style="display:flex;align-items:center;gap:9px;justify-content:center;margin:0 0 8px"><span style="flex:1;max-width:64px;height:1px;background:linear-gradient(90deg,transparent,#C9A227)"></span><span style="color:#C9A227;font-size:9px">≺◇≻</span><span class="force-title" style="display:inline-block;font-family:Cinzel,serif;font-size:14px;font-weight:900;color:var(--goldL);letter-spacing:0.5px;
-          text-shadow:0 0 18px rgba(212,175,55,0.5)">Quelle est votre force ?</span><span style="color:#C9A227;font-size:9px">≺◇≻</span><span style="flex:1;max-width:64px;height:1px;background:linear-gradient(90deg,#C9A227,transparent)"></span></div>
-      </div>
       <div class="pillar-cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:min(8px,2vw);justify-items:center;margin-bottom:12px;width:100%">
         ${PILIERS.map(p=>{
           const nbCom=j.mainRepJ1.filter(c=>c.combo.includes(p)).length;
@@ -18669,7 +18664,6 @@ function renderJeu(app){
           const sug=(!bloque && p===_suggForce);
           return`<div style="display:flex;flex-direction:column;align-items:center;gap:4px${bloque?';opacity:0.3;filter:grayscale(0.75)':''}">
             ${bloque?`<div style="cursor:not-allowed">${pilierCard(p,{size:"sm"})}</div>`:`<div${sug?' id="cible-guide"':''}>${pilierCard(p,{size:"sm",onClick:`AUDIO.sfxClickUnique();G.choisirBase('${p}')`})}</div>`}
-            <div style="position:relative;z-index:2;font-size:7.5px;color:${sug?'var(--goldL)':(bloque?'var(--muted)':PILIER[p].accent)};text-align:center;max-width:92px;line-height:1.4;font-style:italic;font-family:'Crimson Text',Georgia,serif;font-weight:${sug?'700':'400'}">${bloque?'aucune carte':(sug?'✨ meilleur combo':'')}</div>
           </div>`;
         }).join("")}
       </div>
@@ -19055,37 +19049,15 @@ function renderJeu(app){
       ${(j.twist==="jackpot"||j.twist==="ultime")?`<div style="text-align:center;font-size:11px;color:#F39C12;font-weight:800;letter-spacing:1px;margin:2px 0;text-shadow:0 0 10px rgba(243,156,18,0.5)">💰 JACKPOT : ${j.jackpot} pts</div>`:""}
       ${j.modif?`<div style="text-align:center;font-size:11px;font-weight:800;letter-spacing:1px;margin:2px 0;color:#c9a0ff">${MODIFS_SOLO[j.modif].icon} ${MODIFS_SOLO[j.modif].nom.toUpperCase()}${j.modif==="maudit"?" · "+j.modifMaudit+" ½":""}${j.modif==="destin"?(j.manche===j.modifDestinManche?" · ×2 MAINTENANT !":" · manche "+j.modifDestinManche):""}${j.modif==="brouillard"?(j.manche%2===0?" · 🌫️ actif":""):""}</div>`:""}
       ${(function(){
-        // ══ LA BANNIÈRE UNIQUE ══ Sous la balance, un seul panneau chanfreiné
-        // qui porte TOUT : l'épreuve de la manche (fixe) + la ligne vivante
-        // (bulle de l'IA ou consignes), dans un emplacement à hauteur figée.
         const _t=(j&&j.evenements)?j.evenements[j.manche]:null;
         const _ev=_t?EVENEMENTS[_t]:null;
-        // Hauteur FIXE dans toutes les phases : un emplacement mince (26 px)
-        // porte la ligne vivante en UNE seule ligne.
-        const bulle=(j.iaDlg||j.iaTyping);
-        const etat=(!bulle && j.phase==="iaChoisitBase");
-        const statut = bulle
-          ? iaBulle(iaPr,j.iaDlg,j.iaTyping)
-          : etat
-            ? `<div style="text-align:center;width:100%;font-size:11px;color:#e8e0f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${iaPr.icon} <strong style="color:${iaPr.couleur}">${iaPr.nom}</strong> a choisi <span style="color:#8f84a6">·</span> 🎴 <strong>Répondez avec un autre pilier</strong></div>`
-            : (j.phase==="choixBase"
-                ? `<div style="text-align:center;width:100%;font-size:11px;color:#e8e0f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎯 <strong>Touche un pilier</strong> pour attaquer <span style="color:#8f84a6">·</span> l'IA répondra avec un autre</div>`
-                : "");
-        const plein=(bulle||etat||j.phase==="choixBase");
-        // Fond noir bleuté comme sur la maquette (relevé au pixel : RGB 5,5,20),
-        // et non plus violet : c'est le double filet doré qui porte la bannière.
+        if(!_ev) return "";
         return `<section class="event-banner" style="clip-path:var(--chanf);margin:2px 0 4px;padding:4px 30px 5px;position:relative;
             background:linear-gradient(160deg,#0a0716f2,#05040ef2);
             box-shadow:inset 0 0 0 1px rgba(201,162,39,0.5),inset 0 0 0 3px rgba(201,162,39,0.14)">
           <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:rgba(232,200,119,0.8);font-size:9px;letter-spacing:2px">∙≺◇</span>
           <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:rgba(232,200,119,0.8);font-size:9px;letter-spacing:2px">◇≻∙</span>
-          ${(function(){
-            const ctx=CONTEXTES[(j.manche-1)%CONTEXTES.length];
-            return `<div style="font-size:11.5px;font-weight:900;color:var(--goldL);font-family:'Cinzel',serif;letter-spacing:1.2px;text-align:center;line-height:1.2">🎭 ${ctx.t}</div>
-            <div style="font-size:8.5px;color:#cbbfd8;text-align:center;font-family:'Crimson Text',Georgia,serif;font-style:italic;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ctx.d}</div>`;
-          })()}
-          ${_ev?`<div style="font-size:10px;font-weight:800;letter-spacing:1px;text-align:center;margin-top:2px;color:var(--goldL)">${_ev.icon} ${_ev.nom} — <span style="font-weight:400;color:#cbbfd8;font-style:italic">${_ev.desc}</span></div>`:""}
-          <div class="ia-slot${plein?" plein":""}" style="height:22px;margin:1px 0 0">${statut}</div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-align:center;color:var(--goldL)">${_ev.icon} ${_ev.nom}</div>
         </section>`;
       })()}
       ${_cTop}
