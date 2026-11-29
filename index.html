@@ -2756,7 +2756,7 @@ const DOS=[
    desc:"L'apparence de départ.",
    svg:function(t){ return '<text x="50" y="78" text-anchor="middle" font-size="34" fill="'+t+'" opacity="0.30">&#127200;</text>'; }},
 
-  {id:"kuba", nom:"Le Damier Kuba", ic:"◧", prix:120,
+  {id:"kuba", nom:"Le Damier Kuba", ic:"◧", prix:120, niveauMin:1,
    fond:"linear-gradient(160deg,#2a1a10,#120a06)", trait:"#D9A441",
    desc:"Tissage géométrique du peuple Kuba.",
    svg:function(t){
@@ -2769,7 +2769,7 @@ const DOS=[
      }
      return s; }},
 
-  {id:"bogolan", nom:"Le Fil Bogolan", ic:"⌗", prix:120,
+  {id:"bogolan", nom:"Le Fil Bogolan", ic:"⌗", prix:120, niveauMin:2,
    fond:"linear-gradient(160deg,#241a12,#0f0a06)", trait:"#E8DCC0",
    desc:"Bogolan malien, la terre et le fil.",
    svg:function(t){
@@ -2784,7 +2784,7 @@ const DOS=[
      }
      return s; }},
 
-  {id:"nsibidi", nom:"Le Signe Nsibidi", ic:"⟠", prix:200,
+  {id:"nsibidi", nom:"Le Signe Nsibidi", ic:"⟠", prix:200, niveauMin:3,
    fond:"linear-gradient(160deg,#101d2a,#050a12)", trait:"#8FD0E8",
    desc:"Idéogrammes nsibidi du delta du Niger.",
    svg:function(t){
@@ -2797,7 +2797,7 @@ const DOS=[
        +'<path d="M14 18 L28 18 L21 30 Z M86 18 L72 18 L79 30 Z" fill="'+t+'" opacity="0.45"/>'
        +'<path d="M14 122 L28 122 L21 110 Z M86 122 L72 122 L79 110 Z" fill="'+t+'" opacity="0.45"/>'; }},
 
-  {id:"sankofa", nom:"Sankofa", ic:"🕊", prix:200,
+  {id:"sankofa", nom:"Sankofa", ic:"🕊", prix:200, niveauMin:4,
    fond:"linear-gradient(160deg,#2a1020,#100510)", trait:"#F0C878",
    desc:"Adinkra — retourne chercher ce que tu as oublié.",
    svg:function(t){
@@ -2810,7 +2810,7 @@ const DOS=[
        +'<circle cx="50" cy="26" r="4" fill="'+t+'" opacity="0.6"/>'
        +'<path d="M18 118 L82 118" stroke="'+t+'" stroke-width="1" opacity="0.35"/>'; }},
 
-  {id:"cauris", nom:"Les Cauris", ic:"🐚", prix:300,
+  {id:"cauris", nom:"Les Cauris", ic:"🐚", prix:300, niveauMin:5,
    fond:"linear-gradient(160deg,#1c1630,#080614)", trait:"#F0D060",
    desc:"La monnaie du jeu, devenue motif.",
    svg:function(t){
@@ -2823,7 +2823,7 @@ const DOS=[
      }
      return s; }},
 
-  {id:"ndebele", nom:"Le Mur Ndebele", ic:"◫", prix:120,
+  {id:"ndebele", nom:"Le Mur Ndebele", ic:"◫", prix:120, niveauMin:6,
    fond:"linear-gradient(160deg,#0e1c2a,#050b12)", trait:"#F0D060",
    desc:"Peinture murale ndebele, angles et couleurs franches.",
    svg:function(t){
@@ -2838,7 +2838,7 @@ const DOS=[
      }
      return s; }},
 
-  {id:"fleuve", nom:"Le Fleuve", ic:"〰", prix:150,
+  {id:"fleuve", nom:"Le Fleuve", ic:"〰", prix:150, niveauMin:7,
    fond:"linear-gradient(160deg,#07202a,#030d14)", trait:"#5FD3D0",
    desc:"Les méandres du Sénégal, vus du ciel.",
    svg:function(t){
@@ -2852,7 +2852,7 @@ const DOS=[
        s+='<circle cx="'+(12+(k*11)%80)+'" cy="'+(22+(k*17)%100)+'" r="1.7" fill="'+t+'" opacity="0.5"/>';
      return s; }},
 
-  {id:"baobab", nom:"Le Baobab", ic:"🌳", prix:200,
+  {id:"baobab", nom:"Le Baobab", ic:"🌳", prix:200, niveauMin:8,
    fond:"linear-gradient(160deg,#251a0e,#0d0805)", trait:"#D9A441",
    desc:"L'arbre qui tient seul au milieu de la plaine.",
    svg:function(t){
@@ -2867,7 +2867,7 @@ const DOS=[
      s+='<path d="M18 122 L82 122" '+g+' stroke-width="1.2" opacity="0.4"/>';
      return s; }},
 
-  {id:"etoiles", nom:"La Nuit des Ancêtres", ic:"✦", prix:250,
+  {id:"etoiles", nom:"La Nuit des Ancêtres", ic:"✦", prix:250, niveauMin:9,
    fond:"radial-gradient(ellipse at 50% 30%,#1a1642,#080618 70%,#040209)", trait:"#E8DCFF",
    desc:"Le ciel sous lequel les anciens comptaient les saisons.",
    svg:function(t){
@@ -2903,8 +2903,17 @@ const DOS=[
 function dosActif(){ return DOS.find(function(d){return d.id===S.dos;})||DOS[0]; }
 // La Plume du Phénix se débloque en terminant la Campagne (15 Gardiens).
 function dosDebloque(d){
-  if(!d.gagne) return true;
-  return ((S.campagne&&S.campagne.progres)||0) >= 15;
+  if(!d || d.id==="origine") return true;
+  if(d.gagne) return ((S.campagne&&S.campagne.progres)||0) >= CAMPAGNE.length;
+  var i=(typeof d.niveauMin==="number")?d.niveauMin:1;
+  return getIdxNiv(S.xp||0)>=i;
+}
+function dosCondition(d){
+  if(!d || d.id==="origine") return "Disponible dès le début";
+  if(d.gagne) return "Débloqué en terminant la Campagne";
+  var i=(typeof d.niveauMin==="number")?d.niveauMin:1;
+  var n=NIVEAUX[i]||NIVEAUX[NIVEAUX.length-1];
+  return "Débloqué au niveau "+(i+1)+" · "+n.label;
 }
 // Le motif, rendu en SVG inline (aucune requête, aucun octet d'image).
 function dosMotifHTML(d){
@@ -2920,7 +2929,7 @@ function apercuDos(id){
   var anc=document.getElementById("dos-apercu"); if(anc) anc.remove();
   try{ AUDIO.sfxClickUnique(); }catch(_){}
   var libre=dosDebloque(d);
-  var possede=(MODE_TEST&&libre)||(S.dosAchetes||["origine"]).indexOf(d.id)>=0;
+  var possede=libre||(S.dosAchetes||["origine"]).indexOf(d.id)>=0;
   var actif=(S.dos||"origine")===d.id;
   var reste=15-((S.campagne&&S.campagne.progres)||0);
 
@@ -2930,11 +2939,11 @@ function apercuDos(id){
       +'font-family:\'Cinzel\',serif;font-size:13px;font-weight:900;letter-spacing:1px">✓ TU LE PORTES DÉJÀ</div>';
   else if(!libre) action='<div style="width:100%;min-height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;'
       +'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.16);color:var(--muted);'
-      +'font-size:12px;font-weight:700;padding:8px 12px;line-height:1.4">🔒 '+d.gagne+'<br>Encore '+reste+' à vaincre.</div>';
+      +'font-size:12px;font-weight:700;padding:8px 12px;line-height:1.4">🔒 '+dosCondition(d)+'</div>';
   else action='<button onclick="acheterDos(\''+d.id+'\');_fermerApercuDos()" style="width:100%;min-height:48px;border-radius:14px;cursor:pointer;border:none;'
       +'background:linear-gradient(135deg,#F6E4A0,#F0D060 30%,#D4AF37 60%,#B8912E);color:#241703;'
       +'font-family:\'Cinzel\',serif;font-size:14px;font-weight:900;letter-spacing:1px;box-shadow:0 6px 20px rgba(212,175,55,0.4)">'
-      +(possede?"PORTER CE DOS":"🐚 "+d.prix+" — ACQUÉRIR")+'</button>';
+      +'PORTER CE DOS</button>';
 
   var ov=document.createElement("div");
   ov.id="dos-apercu";
@@ -2964,24 +2973,9 @@ function _fermerApercuDos(){
 function acheterDos(id){
   var d=DOS.find(function(x){return x.id===id;}); if(!d) return;
   S.dosAchetes=S.dosAchetes||["origine"];
-  if(d.gagne && !dosDebloque(d)){
-    var reste=15-((S.campagne&&S.campagne.progres)||0);
-    showToast("🔒 "+d.gagne+" — encore "+reste+" à vaincre.","info",3000); return;
-  }
-  if(MODE_TEST){
-    if(S.dosAchetes.indexOf(id)<0) S.dosAchetes.push(id);
-    AUDIO.sfxClickUnique(); S.dos=id; sauvegarder(); render();
-    showToast("🎴 Tu portes « "+d.nom+" »","win",2000);
-    return;
-  }
-  if(S.dosAchetes.indexOf(id)<0){
-    if(d.gagne){ S.dosAchetes.push(id); }        // mérité : rien à débiter
-    else {
-      if((S.cauris||0)<d.prix){ showToast("🐚 Il te manque "+(d.prix-(S.cauris||0))+" cauris — joue pour en gagner !","info",2400); return; }
-      S.cauris-=d.prix; S.dosAchetes.push(id);
-    }
-    AUDIO.sfxBadge(); showToast("🎉 « "+d.nom+" » est à toi !","win",2200);
-  } else { AUDIO.sfxClickUnique(); showToast("🎴 Tu portes « "+d.nom+" »","win",2000); }
+  if(!dosDebloque(d)){ showToast("🔒 "+dosCondition(d),"info",2600); return; }
+  if(S.dosAchetes.indexOf(id)<0) S.dosAchetes.push(id);
+  AUDIO.sfxClickUnique();
   S.dos=id; sauvegarder(); render();
 }
 
@@ -14391,13 +14385,13 @@ function renderThemes(app){
   var dosAch=S.dosAchetes||["origine"];
   function vitrineDos(d){
     var libre=dosDebloque(d);
-    var possede=(MODE_TEST&&libre)||dosAch.indexOf(d.id)>=0;
+    var possede=libre||dosAch.indexOf(d.id)>=0;
     var actif=(S.dos||"origine")===d.id;
     var etiq;
     if(actif) etiq='<div style="flex-shrink:0;font-size:10px;font-weight:800;color:#241703;background:linear-gradient(135deg,#F6E4A0,#C9A227);border-radius:9px;padding:5px 11px">✓ Porté</div>';
-    else if(!libre) etiq='<div style="flex-shrink:0;font-size:10px;font-weight:800;color:var(--muted);border:1px solid rgba(255,255,255,0.18);border-radius:9px;padding:5px 9px">🔒 À mériter</div>';
+    else if(!libre) etiq='<div style="flex-shrink:0;font-size:10px;font-weight:800;color:var(--muted);border:1px solid rgba(255,255,255,0.18);border-radius:9px;padding:5px 9px">🔒 Verrouillé</div>';
     else if(possede) etiq='<div style="flex-shrink:0;font-size:10px;font-weight:800;color:#241703;background:linear-gradient(135deg,#F6E4A0,#C9A227);border-radius:9px;padding:5px 11px">Porter</div>';
-    else etiq='<div style="flex-shrink:0;font-size:11px;font-weight:900;color:#F0D060;border:1px solid rgba(240,208,96,0.5);border-radius:9px;padding:5px 10px">🐚 '+d.prix+'</div>';
+    else etiq='<div style="flex-shrink:0;font-size:10px;color:var(--muted);border:1px solid rgba(255,255,255,0.16);border-radius:9px;padding:5px 9px">'+(d.niveauMin?'Niveau '+(d.niveauMin+1):'Campagne')+'</div>';
     return '<div onclick="apercuDos(\''+d.id+'\')" style="cursor:pointer;border-radius:18px;overflow:hidden;position:relative;'
       +'border:2px solid '+(actif?"#F0D060":"rgba(255,255,255,0.14)")+';'
       +'box-shadow:'+(actif?"0 0 26px rgba(240,208,96,0.5)":"0 5px 16px rgba(0,0,0,0.5)")+';'
@@ -14413,7 +14407,7 @@ function renderThemes(app){
       // Étiquette
       +'<div style="padding:9px 12px 10px;background:rgba(10,6,20,0.9);display:flex;justify-content:space-between;align-items:center;gap:8px">'
       +  '<div style="min-width:0"><div style="font-size:12.5px;font-weight:800;color:'+(actif?"#F0D060":"var(--text)")+';font-family:\'Cinzel\',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+d.nom+'</div>'
-      +  '<div style="font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+((!libre&&d.gagne)?d.gagne:d.desc)+'</div></div>'
+      +  '<div style="font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(libre?d.desc:dosCondition(d))+'</div></div>'
       +  etiq
       +'</div></div>';
   }
@@ -14492,16 +14486,11 @@ function renderThemes(app){
 
   var boutiqueHtml=''
     // Bandeau du solde
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px;'
-    +'background:linear-gradient(135deg,rgba(45,27,105,0.5),rgba(26,13,61,0.4));border:1px solid rgba(212,175,55,0.35);border-radius:16px;padding:12px 14px">'
-    +'<div><div style="font-size:15px;font-weight:900;color:var(--goldL);font-family:\'Cinzel\',serif;letter-spacing:1px">🛍️ Boutique des Habillages</div>'
-    +'<div style="font-size:10px;color:var(--muted);margin-top:2px">Chaque habillage transforme toutes les couleurs du jeu.</div></div>'
-    +'<div style="flex-shrink:0;text-align:center;background:rgba(240,208,96,0.1);border:1px solid rgba(240,208,96,0.4);border-radius:14px;padding:7px 13px">'
-    +'<div style="font-size:16px;font-weight:900;color:var(--goldL);line-height:1">🐚 '+(S.cauris||0)+'</div>'
-    +'<div style="font-size:8px;color:var(--muted);letter-spacing:1px;margin-top:2px">CAURIS</div></div>'
+    +'<div style="margin:2px 2px 12px;background:linear-gradient(135deg,rgba(45,27,105,0.5),rgba(26,13,61,0.4));border:1px solid rgba(212,175,55,0.35);border-radius:16px;padding:14px;text-align:center">'
+    +'<div style="font-size:15px;font-weight:900;color:var(--goldL);font-family:\'Cinzel\',serif;letter-spacing:1px">🛍️ Boutique des dos de cartes</div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-top:3px">Les dos se débloquent avec ta progression et restent acquis définitivement.</div>'
     +'</div>'
-    +(MODE_TEST?'<div style="text-align:center;font-size:10px;font-weight:800;color:#6fe3a0;background:rgba(69,201,122,0.1);border:1px solid rgba(69,201,122,0.35);border-radius:10px;padding:6px 10px;margin:0 2px 14px;letter-spacing:0.5px">🔓 VERSION TEST — tout est offert, sers-toi librement !</div>'
-      :'<div style="font-size:10.5px;color:var(--muted);margin:0 2px 14px;line-height:1.5;text-align:center">Gagne des cauris en jouant : <strong style="color:var(--goldL)">+12 par partie</strong> · <strong style="color:var(--goldL)">+28 de plus par victoire</strong>.</div>')
+    +''
     // Rayon 1 : les dos de cartes
     +'<div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:2px;margin:0 2px 4px">✦ LES DOS DE CARTES</div>'
     +'<div style="font-size:9.5px;color:var(--muted);margin:0 2px 8px">Ce que ton adversaire voit à chaque manche.</div>'
@@ -15766,6 +15755,7 @@ function renderMenu(app){
           <span>Légende</span></button>
         <button class="mtuile2 pl-t6" onclick="S.ecran='collection';render()"><span>Collection (${(S.cartesVues?S.cartesVues.length:0)}/${REPONSES.length})</span></button>
       </div>
+      <button class="mtuile2 pl-t6" onclick="S.ecran='themes';render()" style="width:100%;min-height:74px;margin-bottom:8px"><span>🛍️ Boutique · Dos de cartes</span></button>
       <div style="text-align:center;font-size:10px;color:var(--muted);letter-spacing:1px;padding:6px 0 2px;opacity:.85">
         <button onclick="S.ecran='regles';render()" style="border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:2px 6px">Règles</button>
         <span>·</span>
