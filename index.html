@@ -728,11 +728,16 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
   background:radial-gradient(ellipse at 50% 38%,rgba(83,61,156,.38),rgba(31,23,82,.82) 62%,rgba(9,8,27,.96));
   box-shadow:inset 0 0 0 1px rgba(240,208,96,.18),inset 0 -30px 70px rgba(0,0,0,.34),0 12px 28px rgba(0,0,0,.42);}
 .duel-response-panel::before{content:"";position:absolute;left:6%;right:6%;bottom:18%;height:1px;background:linear-gradient(90deg,transparent,rgba(240,208,96,.35),transparent);box-shadow:0 0 18px rgba(240,208,96,.18);pointer-events:none;}
-.duel-response-panel .main-avant{position:relative;z-index:1;min-height:clamp(235px,30vh,385px);align-items:center;gap:clamp(14px,2.4vw,28px);padding:18px 8px 24px;perspective:1000px;}
-.duel-response-panel .main-avant>div{animation:duelCarteBalance 3.4s ease-in-out infinite;transform-origin:50% 90%;will-change:transform;}
-.duel-response-panel .main-avant>div:nth-child(2n){animation-delay:-1.7s;}
-.duel-response-panel .main-avant>div:nth-child(3n){animation-delay:-2.55s;}
-@keyframes duelCarteBalance{0%,100%{transform:translateY(7px) rotate(-5.5deg)}25%{transform:translateY(-4px) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(5.5deg)}75%{transform:translateY(-2px) rotate(1.5deg)}}
+.duel-response-panel .main-avant{position:relative;z-index:1;min-height:clamp(235px,30vh,385px);align-items:flex-end;gap:clamp(18px,3vw,38px);padding:22px 8px 28px;perspective:1000px;}
+.duel-response-panel .main-avant>div{animation:duelCarteBalanceCentre 3.6s ease-in-out infinite;transform-origin:50% 92%;will-change:transform;}
+.duel-response-panel .main-avant>div:nth-child(3n+1){animation-name:duelCarteBalanceGauche;}
+.duel-response-panel .main-avant>div:nth-child(3n){animation-name:duelCarteBalanceDroite;}
+.duel-response-panel .main-avant>div:nth-child(2n){animation-delay:-1.2s;}
+.duel-response-panel .main-avant>div:nth-child(3n){animation-delay:-2.4s;}
+@keyframes duelCarteBalanceGauche{0%,100%{transform:translateY(8px) rotate(-7deg)}50%{transform:translateY(-9px) rotate(-1deg)}}
+@keyframes duelCarteBalanceCentre{0%,100%{transform:translateY(-1px) rotate(-2deg)}50%{transform:translateY(-13px) rotate(3deg)}}
+@keyframes duelCarteBalanceDroite{0%,100%{transform:translateY(-1px) rotate(3deg)}50%{transform:translateY(-11px) rotate(8deg)}}
+@media (min-width:700px){.duel-response-panel .main-avant{flex-wrap:nowrap;}}
 .duel-response-panel .main-avant>div:active{animation-play-state:paused;}
 
 /* Les autres reculent pour faire de la place */
@@ -11911,7 +11916,7 @@ function carteK(c,opts,k,h){
 }
 // Combien agrandir les cartes du combo, selon leur nombre.
 function kAvant(n){ return n<=1?1.28:n===2?1.22:n===3?0.95:n===4?0.74:0.62; }
-function kAvantDuel(n){ return n<=1?1.56:n===2?1.40:n===3?1.12:n===4?0.98:0.78; }
+function kAvantDuel(n){ return n<=1?1.68:n===2?1.52:n===3?1.30:n===4?1.18:0.90; }
 
 // Joker aplati : plus large que haut. Échelle uniforme, le bas est rogné et fondu.
 function jokerPlat(j,onClick){
