@@ -5207,6 +5207,19 @@ function dealEquilibre(){
   });
   return { j1:shuffle(j1), j2:shuffle(j2) };
 }
+// Chaque joueur commence avec huit cartes et deux cartes en réserve.
+function retirerCarteEtCompleter(j, joueur, id){
+  if(!j || !id) return false;
+  var cle='mainRepJ'+joueur, reserve='reserveRepJ'+joueur;
+  var main=j[cle];
+  if(!Array.isArray(main)) return false;
+  var pos=main.findIndex(function(c){return c.id===id;});
+  if(pos<0) return false;
+  main.splice(pos,1);
+  if(main.length<8 && Array.isArray(j[reserve]) && j[reserve].length) main.push(j[reserve].shift());
+  return true;
+}
+
 // Enregistre les cartes découvertes (vues dans la main du joueur)
 function marquerVues(cartes){
   try{
@@ -5247,40 +5260,7 @@ function carteFantome(cb){ return {id:"fan_"+cb, combo:cb, name:"Fantôme", pts:
 //   cond(S) : l'exploit est-il accompli ?
 //   pts     : valeur, ou null si elle se calcule au moment de jouer
 // ══════════════════════════════════════════════════════════════════════
-const CARTES_MERITEES=[
-  // ── DOUBLE CONDITION : un EXPLOIT et une EXPÉRIENCE ───────────────────
-  // L'exploit seul ne suffisait pas. Mesuré : L'Aplomb tombe dans 12 % des
-  // parties, un joueur l'obtenait donc dès sa première heure. Chaque carte
-  // exige désormais aussi un seuil d'XP — la preuve qu'on a joué longtemps,
-  // pas seulement qu'on a eu un bon jour.
-  // Seuils échelonnés de 10 000 en 10 000 : la 1re carte à 10 000 XP, la 2e à
-  //   20 000, la 3e à 30 000, la 4e à 40 000.
-  //   ≈ 340 XP par partie : 10 000 XP ≈ 30 parties, 40 000 XP ≈ 118 parties.
-  {id:"aplomb", nom:"L'Aplomb", ic:"⚖", pts:null,   // vaut la mise adverse +1
-   xpMin:10000,
-   comment:"10 000 XP et une partie avec les 4 piliers à moins de 20 pts d'écart",
-   cit:"Ni le plus haut, ni le plus bas. Le plus juste.",
-   cond:function(){ return (S.xp||0)>=10000 && !!(S.exploits&&S.exploits.aplomb); }},
-
-  {id:"braise", nom:"La Braise", ic:"🔥", pts:45,
-   xpMin:20000,
-   comment:"20 000 XP et 10 victoires d'affilée",
-   cit:"Le feu qui ne s'éteint pas entre deux parties.",
-   cond:function(){ return (S.xp||0)>=20000 && ((S.stats&&S.stats.meilleureSerie)||0)>=10; }},
-
-  {id:"patience", nom:"La Patience", ic:"🌿", pts:40,
-   xpMin:30000,
-   comment:"30 000 XP et 100 parties jouées",
-   cit:"Elle n'a jamais couru. Elle est arrivée quand même.",
-   cond:function(){ return (S.xp||0)>=30000 && ((S.stats&&S.stats.parties)||0)>=100; }},
-
-  {id:"sceau", nom:"Le Sceau des Gardiens", ic:"⚔", pts:60,
-   xpMin:40000,
-   comment:"40 000 XP et les 15 Gardiens vaincus",
-   cit:"Quinze portes franchies. Celle-ci s'ouvre d'elle-même.",
-   cond:function(){ return (S.xp||0)>=40000 && ((S.campagne&&S.campagne.progres)||0)>=15; }}
-];
-
+const CARTES_MERITEES=[];
 function carteMeritee(cb, id){
   var m=CARTES_MERITEES.find(function(x){return x.id===id;});
   if(!m) return null;
@@ -5313,7 +5293,7 @@ function _verifierAplomb(profil){
       if(!S.exploits.aplomb){
         S.exploits.aplomb=true;
         try{ sauvegarder(); }catch(_){}
-        setTimeout(function(){ showToast("⚖ Exploit : L'Aplomb — une nouvelle carte t'attend !","badge",4200); },2400);
+
       }
     }
   }catch(e){}
@@ -7760,14 +7740,15 @@ const DUEL = {
       // Cartes J1 (hôte) et J2 (invité)
       allRepJ1:_deal.j1, allRepJ2:_deal.j2,
       allJokJ1:joks.slice(0,2), allJokJ2:joks.slice(2,4),
-      mainRepJ1:[..._deal.j1], mainRepJ2:[..._deal.j2],   // Option B : tout est gardé, on écarte
+      mainRepJ1:_deal.j1.slice(0,8), mainRepJ2:_deal.j2.slice(0,8),
+      reserveRepJ1:_deal.j1.slice(8,10), reserveRepJ2:_deal.j2.slice(8,10),
       mainJokJ1:joks.slice(0,2).map(function(j){return Object.assign({},j);}),
       mainJokJ2:joks.slice(2,4).map(function(j){return Object.assign({},j);}),
       espionActif:false, repAdvVues:[], phaseEchange:false,
       supUseJ1:false, supUseJ2:false, fanUseJ1:false, fanUseJ2:false,
       selJ1Done:false, selJ2Done:false,
       premierValideur:null, premierRep:null,
-      s1:0, s2:0, manche:1, total:12,
+      s1:0, s2:0, manche:1, total:10,
       b1:null, b2:null, cb:null,
       repJ1:null, repJ2:null,
       gainFinal:null, bonusHistory:[], evenements:initEvenements(),
@@ -7955,9 +7936,10 @@ const DUEL = {
         // Hôte reçoit l'invité avec son nom
         DUEL.adversaire={nom:DUEL._nomSur(msg.nom,"Adversaire"),couleur:"#e05555",icon:msg.icon||"⚔️"};
         DUEL._initGS();
-        DUEL.gs.phase="selection";
-        DUEL.gs.selJ1Done=false;
-        DUEL.gs.selJ2Done=false;
+        DUEL.gs.phase="choixBase";
+        DUEL.gs.selJ1Done=true;
+        DUEL.gs.selJ2Done=true;
+        DUEL.gs.premierValideur="host"; DUEL.myTurn=true;
         try{ DUEL._stopRecon(); DUEL._cacherSuspension(); }catch(e){}
         DUEL._send({type:"welcome",
           nom:S.nom||"Hôte",
@@ -7975,16 +7957,16 @@ const DUEL = {
         DUEL.adversaire={nom:DUEL._nomSur(msg.nom,"Hôte"),couleur:"#D4AF37",icon:msg.icon||"👑"};
         if(msg.gs){
           DUEL.gs=msg.gs;
-          DUEL.gs.phase="selection";
+          DUEL.gs.phase="choixBase"; DUEL.myTurn=false;
         } else {
           DUEL._initGS();
-          DUEL.gs.phase="selection";
+          DUEL.gs.phase="choixBase"; DUEL.myTurn=false;
         }
         try{ DUEL._stopRecon(); DUEL._cacherSuspension(); }catch(e){}
         S.ecran="duel_jeu"; render();
         AUDIO.sfxStart();
         AUDIO.startBg();
-        showToast("⚔️ Duel commencé — sélectionnez vos cartes !","win",3000);
+        showToast("⚔️ Duel commencé !","win",3000);
         break;
 
       case "sel_done":
@@ -8062,11 +8044,11 @@ const DUEL = {
         if(DUEL.isHost){
           DUEL.gs.repJ2=msg.rep||0; // 0 = passe (pas null pour que _checkBothPlayed le détecte)
           if(!DUEL.gs.premierRep) DUEL.gs.premierRep="guest";   // l'invité a posé avant l'hôte
-          if(msg.rep&&DUEL.gs.mainRepJ2) DUEL.gs.mainRepJ2=DUEL.gs.mainRepJ2.filter(function(x){return x.id!==msg.rep.id;});
+          if(msg.rep) retirerCarteEtCompleter(DUEL.gs,2,msg.rep.id);
           if(msg.rep&&msg.rep.id){ if(msg.rep.id.indexOf("sup_")===0) DUEL.gs.supUseJ2=true; else if(msg.rep.id.indexOf("fan_")===0) DUEL.gs.fanUseJ2=true; }
         } else {
           DUEL.gs.repJ1=msg.rep||0;
-          if(msg.rep&&DUEL.gs.mainRepJ1) DUEL.gs.mainRepJ1=DUEL.gs.mainRepJ1.filter(function(x){return x.id!==msg.rep.id;});
+          if(msg.rep) retirerCarteEtCompleter(DUEL.gs,1,msg.rep.id);
         }
         DUEL._checkBothPlayed();
         break;
@@ -8159,10 +8141,10 @@ const DUEL = {
         // Reçu par l'invité : l'hôte a lancé une revanche avec un nouveau pool partagé
         if(msg.gs){
           DUEL.gs=msg.gs;
-          DUEL.gs.phase="selection";
+          DUEL.gs.phase="choixBase"; DUEL.myTurn=false;
         } else {
           DUEL._initGS();
-          DUEL.gs.phase="selection";
+          DUEL.gs.phase="choixBase"; DUEL.myTurn=false;
         }
         DUEL._recompensesFaites=false;
         S.ecran="duel_jeu"; render();
@@ -8366,8 +8348,7 @@ const DUEL = {
     DUEL._stopTimer();
     if(carte){
       AUDIO.sfxCard(carte.pts||0);
-      if(DUEL.isHost) gs.mainRepJ1=gs.mainRepJ1.filter(function(x){return x.id!==carte.id;});
-      else gs.mainRepJ2=gs.mainRepJ2.filter(function(x){return x.id!==carte.id;});
+      retirerCarteEtCompleter(gs,DUEL.isHost?1:2,carte.id);
     }
     var rep=carte?{pts:carte.pts,id:carte.id,name:carte.name,combo:carte.combo,cit:carte.cit}:null;
     if(DUEL.isHost){ gs.repJ1=rep||0; if(!gs.premierRep) gs.premierRep="host"; }
@@ -8685,9 +8666,10 @@ const DUEL = {
   lancerRevanche(){
     if(!DUEL.isHost) return;
     DUEL._initGS();
-    DUEL.gs.phase="selection";
-    DUEL.gs.selJ1Done=false;
-    DUEL.gs.selJ2Done=false;
+    DUEL.gs.phase="choixBase";
+    DUEL.gs.selJ1Done=true;
+    DUEL.gs.selJ2Done=true;
+    DUEL.gs.premierValideur="host"; DUEL.myTurn=true;
     DUEL._recompensesFaites=false;
     DUEL._send({type:"rejouer", gs:DUEL.gs});
     S.ecran="duel_jeu"; render();
@@ -11400,7 +11382,7 @@ function ajusterMain(){
   // Réserver la place de trois rangs même lorsque des cartes ont été jouées.
   // Cela évite que les cartes grossissent au fil de la partie.
   var referenceW=4*110*0.705+3*6.8;
-  var referenceH=102*0.641+97*0.705+99*0.798;
+  var referenceH=102*0.705+97*0.705;
   naturalW=Math.max(naturalW,referenceW);
   naturalH=Math.max(naturalH,referenceH);
   var usableW=Math.max(0,t.clientWidth-px-18);
@@ -12266,7 +12248,7 @@ function aperçuMain(main,jokers){
     // Échelles calquées sur la maquette : progression douce entre les rangs
     // (210 → 225 → 243 px de large à l'écran), et non plus 0.70 → 0.93.
     var _iR=Math.floor(d/PAR_RANG);
-    var _kR=[0.641,0.705,0.798][_iR]||0.798;
+    var _kR=0.705;
     // Écart horizontal du rang, mesuré sur la maquette (31/40/68 px image).
     // Le 3e rang n'y a que 2 cartes ; s'il est plein, on resserre pour rester
     // dans le cadre (la table est en overflow:hidden).
@@ -12544,7 +12526,18 @@ const G={
       if(_tw==="jackpot"||_tw==="ultime") S.jeu.jackpot = 40;   // Jackpot (aussi dans l'Épreuve Ultime)
       if(_tw==="endurance") S.jeu.total = 16;                    // marathon d'endurance
     }
-    S.ecran="selection";
+    var dixJ1=shuffle([..._deal.j1]).slice(0,10);
+    var dixJ2;
+    if(S.diff==="Expert") dixJ2=[..._deal.j2].sort((a,b)=>b.pts-a.pts).slice(0,10);
+    else if(S.diff==="Débutant") dixJ2=shuffle([..._deal.j2]).slice(0,10);
+    else { var trie=[..._deal.j2].sort((a,b)=>b.pts-a.pts); dixJ2=[...trie.slice(0,7),...shuffle(trie.slice(7)).slice(0,3)]; }
+    S.jeu.mainRepJ1=dixJ1.slice(0,8); S.jeu.reserveRepJ1=dixJ1.slice(8);
+    S.jeu.mainRepJ2=dixJ2.slice(0,8); S.jeu.reserveRepJ2=dixJ2.slice(8);
+    S.jeu.mainJokJ1=[...S.jeu.allJokJ1]; S.jeu.mainJokJ2=[...S.jeu.allJokJ2];
+    S.jeu.selValidee=true; S.jeu.total=Math.min(S.jeu.total,10);
+    if(S.jeu.modifDestinManche>S.jeu.total) S.jeu.modifDestinManche=Math.max(2,S.jeu.total-1);
+    S.jeu.mancheLeg=_mancheLegendaires(S.jeu);
+    S.jeu.phase="choixBase"; S.ecran="jeu";
     render();
     AUDIO.sfxStart();
     setTimeout(()=>{
@@ -12728,7 +12721,7 @@ const G={
         _c=(Math.random()<0.65||_fin>0.7)?_asc[_asc.length-1]:_asc[Math.max(0,_asc.length-2)];
       }
       j.repIA=_c;
-      j.mainRepJ2=j.mainRepJ2.filter(function(x){return x.id!==_c.id;});
+      retirerCarteEtCompleter(j,2,_c.id);
     }
     G.startTimer();render();
   },
@@ -12839,7 +12832,7 @@ const G={
     if(j.iaDabord && j.repIA){
       j.iaDabord=false;
       var _cIA=j.repIA;
-      if(cJ1) j.mainRepJ1=j.mainRepJ1.filter(x=>x.id!==cJ1.id);
+      if(cJ1) retirerCarteEtCompleter(j,1,cJ1.id);
       if(cJ1) marquerJouee(cJ1);
       j.repChoisie=cJ1; j.repIA=_cIA;
       G.resoudre(cJ1,_cIA,null);
@@ -12900,8 +12893,8 @@ const G={
         }
       }
     }
-    if(cJ1)j.mainRepJ1=j.mainRepJ1.filter(x=>x.id!==cJ1.id);
-    if(cIA)j.mainRepJ2=j.mainRepJ2.filter(x=>x.id!==cIA.id);
+    if(cJ1)retirerCarteEtCompleter(j,1,cJ1.id);
+    if(cIA)retirerCarteEtCompleter(j,2,cIA.id);
     if(cJ1) marquerJouee(cJ1);      // maîtrise : la carte a été RÉELLEMENT posée
     j.repChoisie=cJ1;j.repIA=cIA;
 
@@ -14480,10 +14473,6 @@ function renderThemes(app){
     +'</div>'
     +(MODE_TEST?'<div style="text-align:center;font-size:10px;font-weight:800;color:#6fe3a0;background:rgba(69,201,122,0.1);border:1px solid rgba(69,201,122,0.35);border-radius:10px;padding:6px 10px;margin:0 2px 14px;letter-spacing:0.5px">🔓 VERSION TEST — tout est offert, sers-toi librement !</div>'
       :'<div style="font-size:10.5px;color:var(--muted);margin:0 2px 14px;line-height:1.5;text-align:center">Gagne des cauris en jouant : <strong style="color:var(--goldL)">+12 par partie</strong> · <strong style="color:var(--goldL)">+28 de plus par victoire</strong>.</div>')
-    // Vitrine d'honneur : ce qui ne s'achète pas
-    +'<div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:2px;margin:0 2px 4px">✦ LES CARTES MÉRITÉES</div>'
-    +'<div style="font-size:9.5px;color:var(--muted);margin:0 2px 8px">Aucun cauri ne les obtient. Elles se gagnent.</div>'
-    +'<div style="margin-bottom:20px">'+meriteesHtml+'</div>'
     // Rayon 1 : les dos de cartes
     +'<div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:2px;margin:0 2px 4px">✦ LES DOS DE CARTES</div>'
     +'<div style="font-size:9.5px;color:var(--muted);margin:0 2px 8px">Ce que ton adversaire voit à chaque manche.</div>'
@@ -16649,12 +16638,11 @@ function renderRegles(app){
       <div style="font-size:13px;color:var(--gold);font-weight:700;font-family:'Cinzel',serif;margin-bottom:10px;margin-top:6px;letter-spacing:1px">🔄 DÉROULEMENT D'UNE PARTIE</div>
       <div class="card" style="margin-bottom:14px">
         ${[
-          {n:"1. Sélection des cartes",i:"🎯",t:"Avant la première manche, vos <strong style='color:var(--goldL)'>12 cartes</strong> vous sont données, toutes déjà retenues ✓. <strong style='color:var(--goldL)'>Écartez-en 2</strong> d'un simple toucher (un second toucher les reprend), puis validez. En Duel, chaque joueur prépare sa main de son côté."},
-          {n:"2. Animation de distribution",i:"✨",t:"Après la sélection, une animation spectaculaire distribue vos 10 cartes qui volent depuis les 4 coins de l'écran et se retournent pour révéler leurs couleurs."},
-          {n:"3. Carte de Base",i:"🎴",t:"Le joueur qui commence choisit un <strong style='color:var(--goldL)'>Pilier de Base</strong>. L'adversaire répond avec un <strong style='color:var(--goldL)'>Pilier différent</strong>. Les deux forment un <strong style='color:var(--goldL)'>Combo</strong>. À chaque manche, la <strong style='color:var(--goldL)'>main alterne</strong> : c'est l'autre joueur qui choisit le Pilier de Base en premier. Les piliers joués s'assombrissent avec leur logo pulsant. <strong style='color:var(--goldL)'>💡 Un coup de pouce t'oriente</strong> : le pilier au <strong style='color:var(--goldL)'>✨ meilleur combo</strong> (à l'attaque) et la <strong style='color:var(--goldL)'>⭐ meilleure réponse</strong> (en défense) sont mis en avant — mais tu restes libre de ton choix."},
-          {n:"4. Carte Réponse",i:"🃏",t:"Chaque joueur joue une <strong style='color:var(--goldL)'>Carte Réponse</strong> du Combo actif. <strong style='color:var(--goldL)'>Prenez votre temps</strong> : en Solo, rien ne se joue tout seul — vos cartes valides <strong style='color:var(--goldL)'>s'avancent en grand</strong>, le reste de la main recule. La carte jouée est <strong style='color:var(--red)'>défaussée définitivement</strong>. Si aucune carte valide → pénalité -5 pts, l'adversaire gagne +5 pts bonus. Les <strong style='color:var(--goldL)'>deux cartes-réponses</strong> jouées s'affichent ensuite côte à côte, avec le pot <strong style='color:var(--goldL)'>GAIN TOTAL</strong>, avant le résultat."},
-          {n:"5. Jokers (optionnel)",i:"⚡",t:"Les jokers apparaissent <strong style='color:var(--goldL)'>au moment où ils servent</strong>. Pendant votre réponse : l'<strong style='color:var(--goldL)'>Espion</strong> 👁 (révèle les 3 meilleures cartes adverses) et l'<strong style='color:var(--goldL)'>Échange</strong> 🔄 — et si vous n'avez <strong style='color:var(--goldL)'>aucune carte valide</strong>, l'Échange se joue <strong style='color:var(--goldL)'>tout seul</strong> et pioche pour vous. Après les réponses, la question <strong style='color:var(--goldL)'>« Veux-tu jouer un joker ? »</strong> propose Brakeur 💀 et Multiplicateur ✖️ : répondez <strong style='color:#6fe3a0'>OUI</strong> ou <strong style='color:#f08a8a'>NON</strong>, sans limite de temps."},
-          {n:"6. Résultat automatique",i:"🏆",t:"Le résultat s'affiche automatiquement, puis la manche suivante démarre <strong style='color:var(--goldL)'>toute seule</strong> après quelques secondes (le temps de bien voir les deux réponses) — dans <strong style='color:var(--goldL)'>tous les modes</strong>, sans bouton à toucher. Entre certaines manches, un bonus peut surgir : le <strong style='color:var(--goldL)'>Bonus du Sage</strong>, une <strong style='color:var(--goldL)'>Question surprise</strong> ou le <strong style='color:var(--goldL)'>Verdict de la Balance</strong>. <strong style='color:var(--goldL)'>En cas d'égalité de points</strong>, celui qui a posé sa carte <strong style='color:var(--goldL)'>en premier</strong> remporte le pot — sauf si un <strong style='color:#c9b3f0'>Fantôme</strong> est en jeu : sa valeur étant tirée au hasard, l'égalité reste blanche."},
+          {n:"1. Distribution automatique",i:"🎯",t:"Dix cartes sont choisies automatiquement. Huit sont placées sur la table et deux restent en réserve. Les deux premières cartes normales jouées sont chacune remplacées par une carte de la réserve."},
+          {n:"2. Carte de Base",i:"🎴",t:"Le joueur qui commence choisit un <strong style='color:var(--goldL)'>Pilier de Base</strong>. L'adversaire répond avec un <strong style='color:var(--goldL)'>Pilier différent</strong>. Les deux forment un <strong style='color:var(--goldL)'>Combo</strong>. À chaque manche, la <strong style='color:var(--goldL)'>main alterne</strong> : c'est l'autre joueur qui choisit le Pilier de Base en premier. Les piliers joués s'assombrissent avec leur logo pulsant. <strong style='color:var(--goldL)'>💡 Un coup de pouce t'oriente</strong> : le pilier au <strong style='color:var(--goldL)'>✨ meilleur combo</strong> (à l'attaque) et la <strong style='color:var(--goldL)'>⭐ meilleure réponse</strong> (en défense) sont mis en avant — mais tu restes libre de ton choix."},
+          {n:"3. Carte Réponse",i:"🃏",t:"Chaque joueur joue une <strong style='color:var(--goldL)'>Carte Réponse</strong> du Combo actif. <strong style='color:var(--goldL)'>Prenez votre temps</strong> : en Solo, rien ne se joue tout seul — vos cartes valides <strong style='color:var(--goldL)'>s'avancent en grand</strong>, le reste de la main recule. La carte jouée est <strong style='color:var(--red)'>défaussée définitivement</strong>. Si aucune carte valide → pénalité -5 pts, l'adversaire gagne +5 pts bonus. Les <strong style='color:var(--goldL)'>deux cartes-réponses</strong> jouées s'affichent ensuite côte à côte, avec le pot <strong style='color:var(--goldL)'>GAIN TOTAL</strong>, avant le résultat."},
+          {n:"4. Jokers (optionnel)",i:"⚡",t:"Les jokers apparaissent <strong style='color:var(--goldL)'>au moment où ils servent</strong>. Pendant votre réponse : l'<strong style='color:var(--goldL)'>Espion</strong> 👁 (révèle les 3 meilleures cartes adverses) et l'<strong style='color:var(--goldL)'>Échange</strong> 🔄 — et si vous n'avez <strong style='color:var(--goldL)'>aucune carte valide</strong>, l'Échange se joue <strong style='color:var(--goldL)'>tout seul</strong> et pioche pour vous. Après les réponses, la question <strong style='color:var(--goldL)'>« Veux-tu jouer un joker ? »</strong> propose Brakeur 💀 et Multiplicateur ✖️ : répondez <strong style='color:#6fe3a0'>OUI</strong> ou <strong style='color:#f08a8a'>NON</strong>, sans limite de temps."},
+          {n:"5. Résultat automatique",i:"🏆",t:"Le résultat s'affiche automatiquement, puis la manche suivante démarre <strong style='color:var(--goldL)'>toute seule</strong> après quelques secondes (le temps de bien voir les deux réponses) — dans <strong style='color:var(--goldL)'>tous les modes</strong>, sans bouton à toucher. Entre certaines manches, un bonus peut surgir : le <strong style='color:var(--goldL)'>Bonus du Sage</strong>, une <strong style='color:var(--goldL)'>Question surprise</strong> ou le <strong style='color:var(--goldL)'>Verdict de la Balance</strong>. <strong style='color:var(--goldL)'>En cas d'égalité de points</strong>, celui qui a posé sa carte <strong style='color:var(--goldL)'>en premier</strong> remporte le pot — sauf si un <strong style='color:#c9b3f0'>Fantôme</strong> est en jeu : sa valeur étant tirée au hasard, l'égalité reste blanche."},
         ].map(s=>`
           <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
             <div style="font-size:24px;flex-shrink:0;width:32px;text-align:center">${s.i}</div>
