@@ -14044,6 +14044,24 @@ function _continuerTemple(){
   else if(tn.type==="chef"){ introGardien(tn.g); }
   else { S.ecran="campagne"; render(); }   // fin de campagne
 }
+// Une campagne terminée peut être rejouée sans effacer le profil du joueur.
+// On remet uniquement le chemin des gardiens à zéro ; XP, rang, ascension,
+// collection, récompenses et statistiques restent conservés.
+function recommencerCampagne(){
+  if(!S.campagne) S.campagne={progres:0};
+  S.campagne.progres=0;
+  S.campagne.disciples={};
+  S.campagneEnCours=-1;
+  S.discipleEnCours=null;
+  S.templeEnCours=-1;
+  S._lastCampagne=null;
+  S._lastDisciple=null;
+  S._templeNext=null;
+  sauvegarder();
+  S.ecran="campagne";
+  render();
+  showToast("🗺️ Nouvelle campagne commencée", "win", 2800);
+}
 function lancerAscension(palier){
   palier=palier||1;
   S.ascPalier=palier;
@@ -14309,7 +14327,12 @@ function renderCampagne(app){
           <button onclick="lancerAscension(1)" style="width:100%;min-height:52px;border-radius:14px;cursor:pointer;border:1px solid rgba(120,180,255,0.6);
             background:linear-gradient(180deg,rgba(255,255,255,0.22),rgba(255,255,255,0.02) 45%),linear-gradient(180deg,#2a5490,#12294d);
             color:#eaf3ff;font-family:Cinzel,serif;font-size:15px;font-weight:900;letter-spacing:1px;box-shadow:0 5px 20px rgba(60,110,200,0.45)">
-            ⛰️ Commencer la Montée
+            ⛰️ Continuer l'Ascension
+          </button>
+          <button onclick="recommencerCampagne()" style="width:100%;min-height:48px;border-radius:14px;cursor:pointer;margin-top:9px;border:1px solid rgba(240,208,96,0.55);
+            background:linear-gradient(180deg,rgba(240,208,96,0.18),rgba(240,208,96,0.04));
+            color:var(--goldL);font-family:Cinzel,serif;font-size:13px;font-weight:900;letter-spacing:1px">
+            🗺️ Commencer une nouvelle campagne
           </button>
         </div>`:""}
         ${cards}
