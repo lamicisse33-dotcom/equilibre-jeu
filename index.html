@@ -414,16 +414,21 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
    Les écarts sont en var(--kv) pour rester proportionnels sur tout écran.
    Le gap horizontal est posé en style inline par aperçuMain() (il dépend du
    nombre de cartes du rang), donc PAS de !important ici sinon il gagnerait. */
-.main-table .rang{margin-bottom:calc(0.2px * var(--kv));}
+.main-table .rang{margin-bottom:calc(34px * var(--kv));}
 /* Loupe de table : la carte touchée se présente en grand sous la main. */
 @keyframes zoomTableIn{from{opacity:0;transform:translateY(14px) scale(0.94)}to{opacity:1;transform:none}}
-.main-table .rang:nth-child(2){margin-bottom:calc(0.1px * var(--kv));}
+.main-table .rang:nth-child(2){margin-bottom:calc(24px * var(--kv));}
 .main-table .rang:last-child{margin-bottom:0;}
 /* Chaque carte est COUCHÉE : écrasement vertical léger (2D — la bascule 3D
    effaçait le contenu des cartes sur Safari/iPhone).
    L'inclinaison n'est plus posée ici : aperçuMain() la calcule carte par
    carte (elle dépend de la position dans le rang ET du nombre de cartes). */
 .main-table .pile{transform-origin:50% 50%;}
+.main-table .table-card-sway{display:block;transform-origin:50% 92%;animation:tableCardSway 4.8s ease-in-out infinite;will-change:transform;}
+.main-table .rang:nth-child(2n) .table-card-sway{animation-name:tableCardSwayReverse;animation-delay:-2.4s;}
+@keyframes tableCardSway{0%,100%{transform:translateY(4px) rotate(-1.8deg)}50%{transform:translateY(-5px) rotate(1.2deg)}}
+@keyframes tableCardSwayReverse{0%,100%{transform:translateY(-3px) rotate(1.4deg)}50%{transform:translateY(5px) rotate(-1.4deg)}}
+@media (prefers-reduced-motion:reduce){.main-table .table-card-sway{animation:none;}}
 .pile{position:relative;}
 
 /* ── Plaques du menu issues de la planche : cadre, médaillon, fresque et
@@ -11408,8 +11413,8 @@ function ajusterMain(){
   var naturalH=g.scrollHeight||g.offsetHeight;
   // Réserver la place de trois rangs même lorsque des cartes ont été jouées.
   // Cela évite que les cartes grossissent au fil de la partie.
-  var referenceW=4*110*0.705+3*6.8;
-  var referenceH=102*0.705+97*0.705;
+  var referenceW=4*110*0.86+3*6.8;
+  var referenceH=120*0.86+116*0.86+34;
   naturalW=Math.max(naturalW,referenceW);
   naturalH=Math.max(naturalH,referenceH);
   var usableW=Math.max(0,t.clientWidth-px-18);
@@ -11417,7 +11422,7 @@ function ajusterMain(){
   if(!naturalW||!naturalH||!usableW||!usableH)return;
   // Redimensionner les cartes réelles en fonction de la place SUR le tapis.
   // Sur un écran large, les marges rendent les rangées moins tassées.
-  var fraction=t.clientWidth<600?0.93:0.96;
+  var fraction=t.clientWidth<600?1.00:1.02;
   var inset=Math.max(6,Math.min(20,usableH*0.04));
   var scaleW=Math.min(3.25,usableW*fraction/naturalW);
   var scaleH=Math.max(0.05,(usableH-2*inset-4)/naturalH);
@@ -11428,7 +11433,7 @@ function ajusterMain(){
   // Placer les cartes au centre du tapis si le format laisse du vide.
   var cardH=g.scrollHeight||g.offsetHeight;
   var surplus=Math.max(0,usableH-cardH);
-  g.style.marginTop=Math.round(Math.min(52,Math.max(0,(surplus-inset)*0.36)))+"px";
+  g.style.marginTop=Math.round(Math.min(150,Math.max(0,(surplus-inset)*0.42)))+"px";
 }
 window.addEventListener("resize",function(){ try{ ajusterMain(); }catch(e){} });
 
@@ -12299,17 +12304,17 @@ function aperçuMain(main,jokers){
     // Échelles calquées sur la maquette : progression douce entre les rangs
     // (210 → 225 → 243 px de large à l'écran), et non plus 0.70 → 0.93.
     var _iR=Math.floor(d/PAR_RANG);
-    var _kR=0.705;
+    var _kR=0.86;
     // Écart horizontal du rang, mesuré sur la maquette (31/40/68 px image).
     // Le 3e rang n'y a que 2 cartes ; s'il est plein, on resserre pour rester
     // dans le cadre (la table est en overflow:hidden).
     var _gR=[6.2,6.8,9.7][_iR]||9.7;
     // Le 3e rang de la maquette n'a que 2 cartes. S'il est plein (main de 12),
     // il reprend l'échelle et l'écart du 2e rang, sinon il sort du cadre.
-    if(_iR>=2&&tranche.length>=4){_kR=0.705;_gR=6.8;}
+    if(_iR>=2&&tranche.length>=4){_kR=0.86;_gR=6.8;}
     // La maquette n'a pas le même aplatissement d'un rang à l'autre : hauteur
     // de référence propre à chaque rang, relevée sur elle.
-    var _hR=[102,97,99][_iR]||99;
+    var _hR=[120,116,118][_iR]||118;
     // ── Perspective par carte (mesurée sur la maquette) ────────────────────
     // Chaque carte a sa propre inclinaison : le bas glisse vers l'extérieur
     // d'autant plus que la carte est loin du centre de fuite (x≈670 sur la
@@ -12341,7 +12346,7 @@ function aperçuMain(main,jokers){
       // TRAPEZE_A à 0 revient au rendu précédent, sans aucune 3D.
       var _p3d=TRAPEZE_A>0?' perspective('+Math.round(TRAPEZE_P*_hR)+'px) rotateX('+TRAPEZE_A+'deg)':'';
       return '<div class="pile table-card" onclick="zoomCarteTable('+(d+i)+')" style="cursor:pointer;transform:rotate('+(_rot[i]||0).toFixed(2)+'deg) skewX('+(sk*180/Math.PI).toFixed(2)+'deg)'+_p3d+'">'
-        +carteK(c,{couche:true},_kR,_hR)+'</div>';
+        +'<div class="table-card-sway">'+carteK(c,{couche:true},_kR,_hR)+'</div></div>';
     }).join("")}</div>`;
   }
 
