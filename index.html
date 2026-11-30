@@ -1948,13 +1948,13 @@ html.lite .bd-ball{transition:opacity 0.2s ease;}
     <div id="sb-flash-impact"></div>
     <div id="sb-flash-bleu"></div>
 
-    <div id="sb-compteur-selections">Choix 0/3</div>
+    <div id="sb-compteur-selections">Choix 0/4</div>
     <div id="sb-boules-msg">
       <div class="sb-titre">✨ BONUS DU SAGE</div>
       <div class="sb-sous">Les 4 Éléments</div>
     </div>
     <div id="sb-centre-elements">
-      <div class="sb-centre-texte">Choisissez jusqu'à 3 éléments…</div>
+      <div class="sb-centre-texte">Ouvrez les 4 éléments…</div>
     </div>
     <div id="sb-boules-zone">
       <div class="sb-boule sb-b-eau" data-pts="" data-elem="Eau">
@@ -5174,18 +5174,9 @@ function shuffleRep(q){
 
 // Bonus imprévisible : 1 à 5 fois par partie, manches aléatoires
 function initBonusManches(){
-  const total = 1 + Math.floor(Math.random()*2);   // 1 ou 2 bonus par partie (moins fréquents)
-  const MIN_GAP = 3;                                 // au moins 3 manches d'écart entre deux bonus
-  const manches = new Set();
-  let essais = 0;
-  while(manches.size < total && essais < 80){
-    essais++;
-    const m = 2 + Math.floor(Math.random()*9);       // manches 2-10
-    let ok = true;
-    manches.forEach(x => { if(Math.abs(x - m) < MIN_GAP) ok = false; });
-    if(ok) manches.add(m);
-  }
-  return manches;
+  // Le Sage n'est plus aléatoire : il intervient au seuil réel de six cartes
+  // restantes, une fois pour chaque joueur.
+  return new Set();
 }
 
 // ── Manches ÉVÉNEMENT (règle spéciale le temps d'une manche) ──
@@ -5920,14 +5911,17 @@ const SB_SON = {
 };
 
 const BONUS_SAGE = {
-  VALEURS_POSSIBLES:[50,20,10,0],
-  MULTIPLICATEURS_POSSIBLES:[1,2,3,4],
-  CHANCE_MULTIPLICATEUR:0.35,
-  MAX_SELECTIONS:3,
+  // Les boules ne donnent plus de points : deux cartes spéciales sont
+  // dissimulées parmi elles, les deux autres emplacements sont vides.
+  VALEURS_POSSIBLES:[],
+  MULTIPLICATEURS_POSSIBLES:[],
+  CHANCE_MULTIPLICATEUR:0,
+  MAX_SELECTIONS:4,
   selectionsFaites:0,
   totalPointsGagnes:0,
   multiplicateurChoisi:null,
   pointsBrutsChoisis:0,
+  cartesTrouvees:[],
   _eclairInterval:null,
   _gainFinal:0,
   _minuteurs:[],
@@ -5987,6 +5981,7 @@ const BONUS_SAGE = {
     BONUS_SAGE.totalPointsGagnes=0;
     BONUS_SAGE.multiplicateurChoisi=null;
     BONUS_SAGE.pointsBrutsChoisis=0;
+    BONUS_SAGE.cartesTrouvees=[];
     BONUS_SAGE._gainFinal=0;
     BONUS_SAGE._viderMinuteurs();
     BONUS_SAGE._introFinie=false;
@@ -6280,21 +6275,13 @@ const BONUS_SAGE = {
   },
 
   assignerValeursAleatoires(){
-    var valeurs=BONUS_SAGE.shuffle(BONUS_SAGE.VALEURS_POSSIBLES);
+    var cachees=BONUS_SAGE.shuffle(["supreme","fantome",null,null]);
     var boules=document.querySelectorAll(".sb-boule");
-    var aUnMultiplicateur=Math.random()<BONUS_SAGE.CHANCE_MULTIPLICATEUR;
-    var indexMulti=aUnMultiplicateur?Math.floor(Math.random()*boules.length):-1;
-    var valeurMulti=BONUS_SAGE.MULTIPLICATEURS_POSSIBLES[Math.floor(Math.random()*BONUS_SAGE.MULTIPLICATEURS_POSSIBLES.length)];
-
     boules.forEach(function(b,i){
-      if(i===indexMulti){
-        b.dataset.multi=valeurMulti;
-        b.dataset.pts="";
-        b.classList.add("sb-est-multiplicateur");
-      } else {
-        b.dataset.pts=valeurs[i%valeurs.length];
-        b.dataset.multi="";
-      }
+      b.dataset.card=cachees[i]||"";
+      b.dataset.pts="";
+      b.dataset.multi="";
+      b.classList.remove("sb-est-multiplicateur");
     });
   },
 
@@ -6335,16 +6322,8 @@ const BONUS_SAGE = {
     SB_SON.eclat();
     SB_SON.tic();
 
-    var estMulti=boule.classList.contains("sb-est-multiplicateur");
-    var multiVal=estMulti?parseInt(boule.dataset.multi):null;
-    var pts=estMulti?0:parseInt(boule.dataset.pts);
-
-    if(estMulti){
-      BONUS_SAGE.multiplicateurChoisi=multiVal;
-    } else {
-      BONUS_SAGE.pointsBrutsChoisis+=pts;
-    }
-    BONUS_SAGE.recalculerTotal();
+    var carteType=boule.dataset.card||"";
+    var estMulti=false, multiVal=null, pts=0;
 
     var rect=boule.getBoundingClientRect();
     var stageRect=document.getElementById("sage-stage").getBoundingClientRect();
@@ -6354,7 +6333,7 @@ const BONUS_SAGE = {
     boule.classList.add("sb-explose-une-fois");
 
     // Onde de choc
-    var sw=document.createElement("div"); sw.className="sb-shockwave"+(estMulti?" sb-shockwave-multi":"");
+    var sw=document.createElement("div"); sw.className="sb-shockwave";
     sw.style.left=cx+"px"; sw.style.top=cy+"px";
     document.getElementById("sage-stage").appendChild(sw);
     (function(s){setTimeout(function(){s.classList.add("sb-go");},10);})(sw);
@@ -6379,22 +6358,21 @@ const BONUS_SAGE = {
     setTimeout(function(){
       boule.classList.add("sb-points-reveles");
       var ptsEl=boule.querySelector(".sb-boule-points-overlay");
-      if(estMulti){
-        ptsEl.textContent="×"+multiVal;
-        ptsEl.style.color="#ff8ae0";
-        ptsEl.classList.add("sb-overlay-multi");
-        var badge=boule.querySelector(".sb-boule-multi-badge");
-        if(badge) badge.textContent="×"+multiVal;
-        SB_SON.multiplicateur(multiVal);
-      } else {
-        ptsEl.textContent=(pts>0?"+":"")+pts;
-        ptsEl.style.color=pts===0?"#b8a8d8":"#fff7d0";
-        SB_SON.revelation(pts);
-      }
+      var label = carteType==="supreme" ? "👑 SUPRÊME" : carteType==="fantome" ? "👻 FANTÔME" : "VIDE";
+      ptsEl.textContent=label;
+      ptsEl.style.color=carteType?"#fff7d0":"#b8a8d8";
+      if(carteType) {
+        BONUS_SAGE.cartesTrouvees.push(carteType);
+        SB_SON.gain();
+        var j=S.jeu;
+        if(j && j.cb){
+          var card=carteType==="supreme" ? carteSupreme(j.cb) : carteFantome(j.cb);
+          var main=j.mainRepJ1||[];
+          if(!main.some(function(c){return c&&c.id===card.id;})) main.push(card);
+        }
+      } else SB_SON.revelation(0);
       BONUS_SAGE.majCompteurSelections();
     },280);
-
-    if(estMulti||pts>0) SB_SON.gain();
 
     if(BONUS_SAGE.selectionsFaites>=BONUS_SAGE.MAX_SELECTIONS){
       setTimeout(function(){
@@ -6411,23 +6389,23 @@ const BONUS_SAGE = {
     document.getElementById("sb-compteur-selections").style.transition="opacity 0.3s";
     document.getElementById("sb-compteur-selections").style.opacity="0";
 
-    var total=BONUS_SAGE.totalPointsGagnes;
-    BONUS_SAGE._gainFinal=total;
+    var total=0;
+    BONUS_SAGE._gainFinal=0;
 
-    document.getElementById("sb-res-points").textContent=(total>0?"+":"")+total;
-    document.getElementById("sb-res-points").style.color=total===0?"#8b7fb5":"#f0d060";
+    var trouve=BONUS_SAGE.cartesTrouvees||[];
+    var resume=trouve.length ? trouve.map(function(x){return x==="supreme"?"👑 Suprême":"👻 Fantôme";}).join(" · ") : "Aucune carte découverte";
+    document.getElementById("sb-res-points").textContent=resume;
+    document.getElementById("sb-res-points").style.color=trouve.length?"#f0d060":"#8b7fb5";
 
     // AUDIO.playCelebration() n'existe ni dans les doublures ni de facon sure
     // dans le jeu : l'appel direct levait une TypeError des que le total
     // atteignait 60. On joue notre propre son, et on ne relaie vers AUDIO
     // que si la methode existe reellement.
-    if(total>=60){
+    if(trouve.length){
       setTimeout(function(){
         SB_SON.celebration();
         try{ if(typeof AUDIO!=="undefined" && typeof AUDIO.playCelebration==="function") AUDIO.playCelebration(); }catch(e){}
       },150);
-    } else if(total>0){
-      SB_SON.victoire();
     } else {
       SB_SON.echec();
     }
@@ -6456,18 +6434,39 @@ const BONUS_SAGE = {
       BONUS_SAGE._voixRejouer=null;
     }
 
-    if(S.jeu&&gain!==0) S.jeu.s1=Math.max(0,(S.jeu.s1||0)+gain);
+    // Le Bonus du Sage ne modifie plus directement les points : les cartes
+    // découvertes restent dans la main et seront jouées normalement.
     try{ _stopVoixGuide(); }catch(_){}
     var ov=document.getElementById("sage-bonus-overlay");
     if(ov) ov.classList.remove("active");
     // ── Mode DUEL : le gain va au score du Duel, pas au Solo ──
     if(typeof DUEL!=="undefined" && DUEL._monBonusActif){
-      DUEL._monBonusTermine(gain);
+      // Même logique en Duel : les cartes découvertes rejoignent la main
+      // locale, puis l'état est synchronisé avec l'autre joueur.
+      try{
+        var dg=DUEL.gs, dmain=DUEL._maMain?DUEL._maMain():null, dcb=dg&&dg.cb;
+        if(dmain&&dcb){
+          (BONUS_SAGE.cartesTrouvees||[]).forEach(function(kind){
+            var dc=kind==="supreme"?carteSupreme(dcb):carteFantome(dcb);
+            if(!dmain.some(function(c){return c&&c.id===dc.id;})) dmain.push(dc);
+          });
+          if(DUEL._setMaMain) DUEL._setMaMain(dmain);
+          if(DUEL._send && DUEL._gsSync) DUEL._send({type:"state_update",gs:DUEL._gsSync()});
+        }
+      }catch(_){ }
+      DUEL._monBonusTermine(0);
       return;
     }
-    if(gain>0) showToast("✨ Bonus du Sage +"+gain+" pts !","win",2500);
+    if(BONUS_SAGE.cartesTrouvees.length) showToast("✨ Carte(s) spéciale(s) découverte(s) — à toi de choisir !","win",2500);
 
     if(S.jeu&&S.jeu.phase==="fin"){
+      // Après le joueur, l'IA reçoit son unique passage si elle a elle aussi
+      // atteint le seuil de six cartes.
+      if(S.jeu.sageProprietaire==="j1" && !S.jeu.sageJ2Fait && S.jeu.mainRepJ2.length===6){
+        S.jeu.sageJ2Fait=true; S.jeu.sageProprietaire="j2"; S.jeu._bonusLance=true;
+        setTimeout(function(){ if(S.jeu) G._bonusIA("sage"); },350);
+        return;
+      }
       if(G._apresInt) clearTimeout(G._apresInt);
       G._apresInt=setTimeout(function(){
         G._apresInt=null;
@@ -12543,6 +12542,7 @@ const G={
       piliers:{},
       iaDlg:null,iaTyping:false,
       espionCartes:[],espionActif:false,phaseEchange:false,gainFinal:null,bonusHistory:[],
+      sageJ1Fait:false,sageJ2Fait:false,sageProprietaire:null,
       timerSec:0,
       repIAVues:[],
     };
@@ -13384,6 +13384,21 @@ const G={
     j._bonusLance=false;
     render();
     G._armerVeilleFin(j);
+    // Le Sage intervient dès qu'un joueur atteint six cartes restantes.
+    // Le joueur humain est toujours prioritaire ; l'IA est traitée ensuite.
+    var _sageProchain = (!j.sageJ1Fait && j.mainRepJ1.length===6) ? "j1"
+      : (!j.sageJ2Fait && j.mainRepJ2.length===6) ? "j2" : null;
+    if(_sageProchain){
+      j._bonusLance=true;
+      if(G._apresInt){ clearTimeout(G._apresInt); G._apresInt=null; }
+      j.sageProprietaire=_sageProchain;
+      if(_sageProchain==="j1") j.sageJ1Fait=true; else j.sageJ2Fait=true;
+      setTimeout(function(){
+        if(!S.jeu || S.jeu!==j || j.phase!=="fin") return;
+        if(_sageProchain==="j1") BONUS_SAGE.launch({owner:"j1"});
+        else G._bonusIA("sage");
+      },700);
+    }
     // Bonus du Sage aux manches prévues
     // Toujours planifier mancheSuivante — annulée si bonus se lance
     if(G._apresInt) clearTimeout(G._apresInt);
@@ -13393,6 +13408,7 @@ const G={
       G._apresInt=null;
       if(S.jeu&&S.jeu.phase==="fin") G.mancheSuivante();
     }, _delaiFin);
+    if(_sageProchain && G._apresInt){ clearTimeout(G._apresInt); G._apresInt=null; }
 
     if(j.bonusManches&&j.bonusManches.has(j.manche)){
       // Manche à bonus : on ANNULE l'avance auto tout de suite (sinon l'enchaînement automatique
@@ -13448,12 +13464,17 @@ const G={
     const j=S.jeu; if(!j) return;
     var gain=0;
     if(type==="sage"){
-      // 3 des 4 valeurs [50,20,10,0] (comme le joueur qui choisit 3 orbes sur 4), ×multiplicateur (35%)
-      var vals=[50,20,10,0];
-      var drop=vals[Math.floor(Math.random()*vals.length)];
-      var base=(50+20+10+0)-drop;
-      if(Math.random()<0.35){ base*= [2,3,4][Math.floor(Math.random()*3)]; }
-      gain=base;
+      // L'IA ouvre automatiquement les quatre emplacements : les cartes
+      // découvertes rejoignent sa main, sans points aléatoires.
+      var cachees=shuffle(["supreme","fantome",null,null]);
+      if(j.cb){
+        cachees.forEach(function(kind){
+          if(!kind) return;
+          var card=kind==="supreme"?carteSupreme(j.cb):carteFantome(j.cb);
+          j.mainRepJ2=j.mainRepJ2||[];
+          if(!j.mainRepJ2.some(function(c){return c&&c.id===card.id;})) j.mainRepJ2.push(card);
+        });
+      }
     } else {
       // Question : 0 (mauvaise) / 50 (bonne) / 100 (bonne+rapide), réussite plausible
       var r=Math.random();
@@ -13462,7 +13483,8 @@ const G={
     if(gain>0) j.s2=Math.max(0,(j.s2||0)+gain);
     var iaPr=IA_PROFILS[S.diff]||IA_PROFILS.Intermédiaire;
     render();
-    showToast((iaPr.icon||"🔮")+" "+(iaPr.nom||"IA")+" — Bonus +"+gain+" pts !","lose",2600,"masc");
+    if(type==="sage") showToast((iaPr.icon||"🔮")+" "+(iaPr.nom||"IA")+" — cartes spéciales découvertes","lose",2600,"masc");
+    else showToast((iaPr.icon||"🔮")+" "+(iaPr.nom||"IA")+" — Bonus +"+gain+" pts !","lose",2600,"masc");
     if(G._apresInt) clearTimeout(G._apresInt);
     // En Tournoi, l'avancement est MANUEL (bouton « Continuer ») → ne pas auto-avancer.
     if(typeof TOURNOI!=="undefined" && TOURNOI.actif){
