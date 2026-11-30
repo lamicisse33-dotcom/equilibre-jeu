@@ -744,10 +744,14 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
 .result-cartes-row{position:relative;min-height:clamp(280px,32vh,390px);align-items:center !important;gap:clamp(22px,6vw,92px) !important;}
 .result-cartes-row>div{animation:resultCarteGauche 3.8s ease-in-out infinite;transform-origin:50% 90%;will-change:transform;}
 .result-cartes-row>div:nth-child(3){animation-name:resultCarteDroite;animation-delay:-1.9s;}
-.result-cartes-row .carte-rep{transform:scale(1.30);transform-origin:50% 50%;}
+.result-cartes-row .carte-rep{transform:scale(1.72) !important;transform-origin:50% 50%;}
 @keyframes resultCarteGauche{0%,100%{transform:translateY(7px) rotate(-7deg)}50%{transform:translateY(-8px) rotate(-3deg)}}
 @keyframes resultCarteDroite{0%,100%{transform:translateY(-2px) rotate(4deg)}50%{transform:translateY(-10px) rotate(8deg)}}
-@media (max-width:600px){.result-cartes-row{gap:12px !important;min-height:250px;}.result-cartes-row .carte-rep{transform:scale(1.12);}}
+@media (max-width:600px){.result-cartes-row{gap:12px !important;min-height:250px;}.result-cartes-row .carte-rep{transform:scale(1.28) !important;}}
+.result-jokers-row{display:flex;gap:10px;align-items:center;justify-content:center;min-height:54px;padding:4px 10px;overflow:hidden;}
+.result-jokers-row>div{flex:1;min-width:0;height:54px;overflow:hidden;display:flex;align-items:center;}
+.result-jokers-row .carte-joker{width:100%;height:50px;min-height:50px;flex-direction:row;justify-content:space-between;border-width:1px !important;border-radius:9px;padding:4px 10px !important;gap:4px !important;}
+.result-jokers-row .carte-joker>div[style*="font-size:21px"]{font-size:16px !important;}
 
 /* Les autres reculent pour faire de la place */
 .main-arriere{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;
@@ -18956,7 +18960,7 @@ function renderJeu(app){
               border:1px solid rgba(69,201,122,0.55);background:rgba(69,201,122,0.14);color:#6fe3a0">OUI</button>
           </div>
           <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px">Prends ton temps · le résultat s'affiche quand tu as choisi</div>
-          <div style="display:flex;gap:8px;margin-bottom:2px">
+          <div class="result-jokers-row" style="display:flex;gap:8px;margin-bottom:2px">
             ${j.mainJokJ1.filter(x=>x.id==="j1"||x.id==="j2").map(jk=>`
               <div style="flex:1">
                 ${jokerCardHTML(jk,{bonus:jk.id==="j1"?tot:tot*2,compact:true,onClick:`G.appliquerJoker('${jk.id}')`})}
