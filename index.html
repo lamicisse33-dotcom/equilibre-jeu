@@ -754,12 +754,12 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
 .result-jokers-row .carte-joker>div[style*="font-size:21px"]{font-size:16px !important;}
 /* Choix de réponse en solo : les cartes occupent réellement la zone violette
    et restent posées comme sur une table d'équilibre. */
-.solo-choix-cartes .main-avant{min-height:clamp(330px,38vh,470px);align-items:center;gap:clamp(18px,4vw,48px);padding:18px 10px 28px;perspective:1000px;}
+.solo-choix-cartes .main-avant{min-height:clamp(250px,30vh,360px);align-items:center;gap:clamp(18px,4vw,48px);padding:12px 10px 22px;perspective:1000px;overflow:visible;}
 .solo-choix-cartes .main-avant>div{animation:soloChoixCarteGauche 3.8s ease-in-out infinite;transform-origin:50% 90%;will-change:transform;}
 .solo-choix-cartes .main-avant>div:nth-child(even){animation-name:soloChoixCarteDroite;animation-delay:-1.9s;}
-@keyframes soloChoixCarteGauche{0%,100%{transform:translateY(8px) rotate(-8deg) scale(1.32)}50%{transform:translateY(-10px) rotate(-3deg) scale(1.32)}}
-@keyframes soloChoixCarteDroite{0%,100%{transform:translateY(-2px) rotate(5deg) scale(1.32)}50%{transform:translateY(-12px) rotate(9deg) scale(1.32)}}
-@media (max-width:600px){.solo-choix-cartes .main-avant{min-height:280px;gap:12px;padding:12px 4px 20px;}.solo-choix-cartes .main-avant>div{animation-name:soloChoixCarteGauche;}.solo-choix-cartes .main-avant>div:nth-child(even){animation-name:soloChoixCarteDroite;}.solo-choix-cartes .main-avant>div{animation-duration:4.2s;}}
+@keyframes soloChoixCarteGauche{0%,100%{transform:translateY(8px) rotate(-8deg) scale(1.5)}50%{transform:translateY(-10px) rotate(-3deg) scale(1.5)}}
+@keyframes soloChoixCarteDroite{0%,100%{transform:translateY(-2px) rotate(5deg) scale(1.5)}50%{transform:translateY(-12px) rotate(9deg) scale(1.5)}}
+@media (max-width:600px){.solo-choix-cartes .main-avant{min-height:230px;gap:12px;padding:10px 4px 16px;}.solo-choix-cartes .main-avant>div{animation-name:soloChoixCarteGauche;}.solo-choix-cartes .main-avant>div:nth-child(even){animation-name:soloChoixCarteDroite;}.solo-choix-cartes .main-avant>div{animation-duration:4.2s;}}
 
 /* Les autres reculent pour faire de la place */
 .main-arriere{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;
