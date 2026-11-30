@@ -1948,13 +1948,13 @@ html.lite .bd-ball{transition:opacity 0.2s ease;}
     <div id="sb-flash-impact"></div>
     <div id="sb-flash-bleu"></div>
 
-    <div id="sb-compteur-selections">Choix 0/4</div>
+    <div id="sb-compteur-selections">Choix 0/3</div>
     <div id="sb-boules-msg">
       <div class="sb-titre">✨ BONUS DU SAGE</div>
       <div class="sb-sous">Les 4 Éléments</div>
     </div>
     <div id="sb-centre-elements">
-      <div class="sb-centre-texte">Ouvrez les 4 éléments…</div>
+      <div class="sb-centre-texte">Ouvrez jusqu'à 3 éléments…</div>
     </div>
     <div id="sb-boules-zone">
       <div class="sb-boule sb-b-eau" data-pts="" data-elem="Eau">
@@ -5338,10 +5338,9 @@ function _verifierAplomb(profil){
 function validesAvecSpeciales(j){
   if(!j||!j.cb) return [];
   var base=j.mainRepJ1.filter(function(c){return c.combo===j.cb;});
-  if(j.manche>=4){
-    if(!j.supremeUse && !j._supremeMasque) base=base.concat([carteSupreme(j.cb)]);
-    if(!j.fantomeUse && !j._fantomeMasque) base=base.concat([carteFantome(j.cb)]);
-  }
+  // Suprême et Fantôme ne sont jamais proposés directement ici. Ils entrent
+  // exclusivement dans la main après avoir été découverts dans le Bonus du
+  // Sage, afin de ne pouvoir apparaître qu'une seule fois.
   // Cartes méritées : disponibles dès la manche 4 de TOUTE partie (pas seulement
   // celles à légendaires), une seule fois chacune. Elles récompensent un exploit
   // déjà accompli — rien à débourser, rien à tirer au sort.
@@ -5916,7 +5915,7 @@ const BONUS_SAGE = {
   VALEURS_POSSIBLES:[],
   MULTIPLICATEURS_POSSIBLES:[],
   CHANCE_MULTIPLICATEUR:0,
-  MAX_SELECTIONS:4,
+  MAX_SELECTIONS:3,
   selectionsFaites:0,
   totalPointsGagnes:0,
   multiplicateurChoisi:null,
@@ -9993,10 +9992,6 @@ function stopTensionMsgs(){
 function renderDuelJeu(app){
   var gs=DUEL.gs||{};
   var phase=gs.phase||"selection";
-  if(gs.manche>=4 && !DUEL._specialesRevelees && ["choixBase","choixBase2","afficheBases"].indexOf(phase)!==-1){
-    DUEL._specialesRevelees=true;
-    setTimeout(function(){ try{ animerCartesSpeciales(); }catch(_){} },350);
-  }
   var isJ1=DUEL.isHost;
   var monNom=S.nom||"Vous";
   var advNom=esc((DUEL.adversaire&&DUEL.adversaire.nom)||"Adversaire");
@@ -12918,7 +12913,7 @@ const G={
       }
     }
     // ── Cartes spéciales de l'IA (dès la manche 4, une de chaque par partie) ──
-    if(j.manche>=4){
+    if(false){ // Les spéciales ne sont plus générées ici : elles viennent du Sage.
       var _pJ=cJ1?cJ1.pts:-1;
       var _bestIA=cIA?cIA.pts:-1;
       if(!j.supremeUseIA && _pJ>=0 && _bestIA<=_pJ && 50>_pJ){
@@ -13513,8 +13508,7 @@ const G={
     j._bonusLance=false;
     const prochain=j.premier==="j1"?"ia":"j1";
     j.premier=prochain;j.manche++;
-    // Révélation des deux cartes spéciales à partir de la quatrième manche
-    if(j.manche>=4 && !j._specialesRevelees){ j._specialesRevelees=true; setTimeout(function(){ animerCartesSpeciales(); }, 350); }
+    // Les cartes Suprême et Fantôme sont révélées uniquement par le Bonus du Sage.
     // ── Annonce des CARTES MÉRITÉES ─────────────────────────────────────
     // Elles arrivent en main à la manche 4 comme les légendaires, mais sans
     // cinématique : rien ne signalait au joueur qu'une carte qu'il a GAGNÉE
