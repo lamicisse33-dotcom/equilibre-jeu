@@ -13288,7 +13288,6 @@ const G={
       msg="🤝 Aucune carte — égalité !";
       j.gainFinal={p1:0,p2:0,joker:null};
       j.msg=msg;j.phase="fin";
-      showToast(msg,"info",1800);
       render();
       // Manche suivante automatique après 1.8s
       setTimeout(()=>G.mancheSuivante(),550);
@@ -13369,13 +13368,18 @@ const G={
     const tp=gagnant===1?"win":gagnant===0&&!j1p&&!iap?"info":"lose";
     if(gagnant===1)AUDIO.sfxWin();
     else if(tp==="lose")AUDIO.sfxLose();
-    showToast(msg,tp);
-    // Les répliques de l'IA étaient répétitives et surchargeaient la table :
-    // le résultat reste visible dans le panneau de manche.
-    // ── Carte Fantôme : révélation ralentie + annoncée à voix haute ──
+    // Le résultat est déjà affiché dans le panneau de manche.
+    // La valeur du Fantôme reste annoncée si la voix du guide est activée.
     var _fantJ = cJ1 && cJ1.fantome, _fantIA = cIA && cIA.fantome;
-    if(_fantJ) setTimeout(function(){ showToast("👻 Fantôme : "+cJ1.pts+" points !","badge",2400,true); }, 750);
-    else if(_fantIA) setTimeout(function(){ showToast("👻 Fantôme adverse : "+cIA.pts+" points !","lose",2400,true); }, 750);
+    if(_fantJ || _fantIA) setTimeout(function(){
+      if(S.jeu!==j || j.phase!=="fin") return;
+      try{
+        if(S.voixGuide && _voixDispo()){
+          const carte = _fantJ ? cJ1 : cIA;
+          _parlerGuide((_fantJ ? "Fantôme" : "Fantôme adverse") + " : " + carte.pts + (carte.pts===1 ? " point !" : " points !"), {masc:false});
+        }
+      }catch(_){}
+    },750);
     j.phase="fin";
     j._bonusLance=false;
     render();
@@ -19044,18 +19048,6 @@ function renderJeu(app){
           </div>
         </div>`:""}
 
-      <!-- Citation -->
-      ${j.repChoisie?`
-        <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:10px 14px;margin-bottom:12px;border:1px solid rgba(212,175,55,0.2);text-align:center">
-          <div style="font-size:10px;color:var(--gold);margin-bottom:4px;letter-spacing:1px">💬 SAGESSE DU TOUR</div>
-          <div style="font-size:11px;color:var(--muted);font-style:italic;line-height:1.6">"${j.repChoisie.cit}"</div>
-          <div style="font-size:10px;color:var(--goldL);margin-top:3px;font-weight:700">— ${j.repChoisie.name}</div>
-        </div>`:""}
-
-      <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:12px">
-        Cartes restantes : ${j.mainRepJ1.length} · Jokers : ${j.mainJokJ1.length}
-        ${j.streak>=2?`<span style="margin-left:8px;color:#ff6b35">🔥 Streak ×${j.streak}</span>`:""}
-      </div>
       ${""/* Plus de bouton/texte « Manche suivante » : l'enchaînement est désormais automatique dans tous les modes. */}
     </div>`;
   }
