@@ -11936,7 +11936,10 @@ function carteK(c,opts,k,h){
     +'</div></div>';
 }
 // Combien agrandir les cartes du combo, selon leur nombre.
-function kAvant(n){ return n<=1?1.28:n===2?1.22:n===3?0.95:n===4?0.74:0.62; }
+// Les cartes de réponse restent lisibles même lorsque les cartes spéciales
+// portent la main à 3 ou 4 choix : elles occupent la zone centrale sans se
+// chevaucher, puis l'animation CSS leur donne le balancement de la table.
+function kAvant(n){ return n<=1?1.40:n===2?1.32:n===3?1.16:n===4?1.00:0.84; }
 function kAvantDuel(n){ return n<=1?1.82:n===2?1.68:n===3?1.55:n===4?1.45:1.02; }
 
 // Joker aplati : plus large que haut. Échelle uniforme, le bas est rogné et fondu.
