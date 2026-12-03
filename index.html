@@ -2331,7 +2331,7 @@ document.addEventListener("visibilitychange",function(){
 // ════════════════════════════════════════════════
 // DONNÉES
 // ════════════════════════════════════════════════
-const BUILD_TAG="v99.01";
+const BUILD_TAG="v99.02";
 
 /* ── Bonus du Destin — « Le Verdict de la Balance » ──────────────
    Interrupteur global. false = le mini-jeu n'est JAMAIS déclenché
@@ -12584,7 +12584,7 @@ const G={
     var dixJ2;
     if(S.diff==="Expert") dixJ2=[..._deal.j2].sort((a,b)=>b.pts-a.pts).slice(0,10);
     else if(S.diff==="Débutant") dixJ2=shuffle([..._deal.j2]).slice(0,10);
-    else { var trie=[..._deal.j2].sort((a,b)=>b.pts-a.pts); dixJ2=[...trie.slice(0,7),...shuffle(trie.slice(7)).slice(0,3)]; }
+    else { var trie=[..._deal.j2].sort((a,b)=>b.pts-a.pts); dixJ2=[...trie.slice(0,8),...shuffle(trie.slice(8)).slice(0,2)]; }
     S.jeu.mainRepJ1=dixJ1.slice(0,8); S.jeu.reserveRepJ1=dixJ1.slice(8);
     S.jeu.mainRepJ2=dixJ2.slice(0,8); S.jeu.reserveRepJ2=dixJ2.slice(8);
     S.jeu.mainJokJ1=[...S.jeu.allJokJ1]; S.jeu.mainJokJ2=[...S.jeu.allJokJ2];
@@ -12631,7 +12631,7 @@ const G={
       // IA sélectionne ses 10
       if(S.diff==="Expert"){j.mainRepJ2=[...j.allRepJ2].sort((a,b)=>b.pts-a.pts).slice(0,10);}
       else if(S.diff==="Débutant"){j.mainRepJ2=shuffle([...j.allRepJ2]).slice(0,10);}
-      else{const s=[...j.allRepJ2].sort((a,b)=>b.pts-a.pts);j.mainRepJ2=[...s.slice(0,7),...shuffle(s.slice(7)).slice(0,3)];}
+      else{const s=[...j.allRepJ2].sort((a,b)=>b.pts-a.pts);j.mainRepJ2=[...s.slice(0,8),...shuffle(s.slice(8)).slice(0,2)];}
       j.mainJokJ2=[...j.allJokJ2];
       j.phase="choixBase";
       S.ecran="jeu";
@@ -12740,7 +12740,7 @@ const G={
         const mz=Math.max(...j.mainRepJ2.filter(c=>c.combo===mkCombo(j.b1,z)).map(c=>c.pts),0);
         return mz-ma;
       })[0];
-      baseIA=Math.random()<0.6?opt:pick(cands);
+      baseIA=Math.random()<0.75?opt:pick(cands);
     }
     j.b2=baseIA;j.cb=mkCombo(j.b1,baseIA);
     j.repChoisie=null;j.repIA=null;j.phase="afficheBases";
@@ -12772,7 +12772,7 @@ const G={
         _c=_asc[_asc.length-1];
       } else {
         // Intermédiaire : elle garde parfois sa meilleure pour plus tard.
-        _c=(Math.random()<0.65||_fin>0.7)?_asc[_asc.length-1]:_asc[Math.max(0,_asc.length-2)];
+        _c=(Math.random()<0.75||_fin>0.7)?_asc[_asc.length-1]:_asc[Math.max(0,_asc.length-2)];
       }
       j.repIA=_c;
       retirerCarteEtCompleter(j,2,_c.id);
@@ -12907,7 +12907,7 @@ const G={
         cIA=optimal;                                       // toujours optimal
       }else{
         // Intermédiaire : de plus en plus réfléchi au fil de la partie (60 % → ~92 %)
-        const pSmart=Math.min(0.92,0.6+prog*0.35);
+        const pSmart=Math.min(0.95,0.75+prog*0.20);
         cIA=(Math.random()<pSmart)?optimal:pick(vIA);
       }
     }
@@ -13571,7 +13571,7 @@ const G={
         };
         var _tri=[...piliersDispo].sort(function(a,b){ return _note(b)-_note(a); });
         // L'Intermédiaire hésite encore : elle ouvre juste 3 fois sur 4.
-        j.b2=(S.diff==="Expert"||Math.random()<0.75)?_tri[0]:pick(piliersDispo);
+        j.b2=(S.diff==="Expert"||Math.random()<0.85)?_tri[0]:pick(piliersDispo);
       }
       j.phase="iaChoisitBase";
     }
