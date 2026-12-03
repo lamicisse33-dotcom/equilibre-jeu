@@ -13315,14 +13315,22 @@ const G={
     else if(p2>p1){j.s2+=p1+p2;msg=`💔 IA gagne +${p1+p2} pts`;}
     else{
       // Égalité : le premier à avoir posé sa carte remporte le pot.
-      // En Solo, le joueur joue avant l'IA. Le Fantôme est exclu : sa valeur reste au hasard.
+      // Le premier à ouvrir la manche pose aussi sa carte en premier.
+      // j.premier est conservé jusqu'au prochain début de manche.
+      // Le Fantôme est exclu : sa valeur reste au hasard.
       var _fant = !!(cJ1&&cJ1.fantome) || !!(cIA&&cIA.fantome);
       if(_fant){ msg="🤝 Égalité !"; }
       else {
         const gainEg=p1+p2;
-        j.s1+=gainEg;
-        msg=`⚡ Égalité — joué en premier ! ${esc(S.nom)} gagne +${gainEg} pts`;
-        xpG=gainEg*2; gagnant=1; showPotFlash(gainEg);
+        if(j.premier!=="ia"){
+          j.s1+=gainEg;
+          msg=`⚡ Égalité — joué en premier ! ${esc(S.nom)} gagne +${gainEg} pts`;
+          xpG=gainEg*2; gagnant=1; showPotFlash(gainEg);
+        }else{
+          j.s2+=gainEg;
+          msg=`⚡ Égalité — jouée en premier ! L'IA gagne +${gainEg} pts`;
+          gagnant=2;
+        }
       }
     }
     // ── Manche ÉVÉNEMENT : Vol de Points (le gagnant vole 10 pts au perdant) ──
@@ -13343,10 +13351,10 @@ const G={
       if(gagnant===1){ j.s1+=_potB; xpG+=8; msg+=` · 💰 +${_potB} (pot)`; }
       else { j.s2+=_potB; msg+=` · 💰 IA +${_potB} (pot)`; }
     }
-    j.manchesGagnees+=gagnant;
+    if(gagnant===1) j.manchesGagnees++;
     var _streakAvant=j.streak;
-    j.streak=gagnant?j.streak+1:0;
-    if(!gagnant && _streakAvant>=3){ msg += "  ·  🔥 Série de "+_streakAvant+" brisée !"; }
+    j.streak=gagnant===1?j.streak+1:0;
+    if(gagnant!==1 && _streakAvant>=3){ msg += "  ·  🔥 Série de "+_streakAvant+" brisée !"; }
     j.maxStreak=Math.max(j.maxStreak,j.streak);
     if(j.b1)j.piliers[j.b1]=(j.piliers[j.b1]||0)+1;
     if(jokerFinal?.id==="j1"&&gagnant)j.brakeurWin=true;
