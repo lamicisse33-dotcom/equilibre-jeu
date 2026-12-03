@@ -8,12 +8,50 @@ const ORB_PILIERS={
 function pilierSphere(p,opts={}){
   const orb=ORB_PILIERS[p];
   if(!orb)return pilierCard(p,opts);
-  const {played=false,disabled=false,onClick="",showCount=null}=opts;
-  return `<div class="pilier-card pillar-orb${played?' played':''}" data-info="pilier_${p}" data-orb="${p}" aria-label="${p}" ${disabled?'aria-disabled="true"':''} ${onClick&&!played&&!disabled?'onclick="'+onClick+'"':''} style="--orb-color:${orb.color}">
+  const {played=false,disabled=false,onClick="",showCount=null,compact=false}=opts;
+  return `<div class="pilier-card pillar-orb${played?' played':''}${compact?' pillar-orb--compact':''}" data-info="pilier_${p}" data-orb="${p}" aria-label="${p}" ${disabled?'aria-disabled="true"':''} ${onClick&&!played&&!disabled?'onclick="'+onClick+'"':''} style="--orb-color:${orb.color}">
     <span class="orb-visual"><img class="orb-art" src="pilier-${orb.id}.webp" alt="" draggable="false"><span class="orb-fluid"></span><span class="orb-bubbles">
     ${[[18,19,-.8],[72,44,-2.1],[30,65,-1.3],[82,28,-3],[12,53,-2.6]].map(q=>`<i style="--x:${q[0]}%;--y:${q[1]}%;--d:${q[2]}s"></i>`).join("")}
     </span></span><span class="orb-name">${p}</span>${showCount!==null?'<span class="orb-count">'+showCount+'</span>':''}</div>`;
 }
+/* Les écrans qui montrent les deux piliers déjà joués réutilisent l'ancien
+   composant de carte. Remplace seulement ces deux emblèmes dans le jeu par
+   les sphères validées, après chaque rendu Solo ou Duel. */
+function harmoniserPiliersJoues(root=document){
+  root.querySelectorAll(".game-viewport").forEach(view=>{
+    const cards=Array.from(view.querySelectorAll('.pilier-card.played[data-info^="pilier_"]'));
+    if(cards.length<2)return;
+    cards.forEach(card=>{
+      if(card.classList.contains("pillar-orb"))return;
+      const p=card.getAttribute("data-info").slice(7);
+      if(!ORB_PILIERS[p])return;
+      const panel=card.parentElement;
+      if(panel){
+        panel.classList.add("played-pillar-panel");
+        const label=Array.from(panel.children).find(el=>el!==card&&!el.classList.contains("played-pillar-name"));
+        if(label)label.classList.add("played-pillar-name");
+        if(panel.parentElement)panel.parentElement.classList.add("played-pillars-row");
+      }
+      const holder=document.createElement("div");
+      holder.innerHTML=pilierSphere(p,{played:true,compact:true});
+      card.replaceWith(holder.firstElementChild);
+    });
+  });
+}
+function observerPiliersJoues(){
+  const app=document.getElementById("app");
+  if(!app)return;
+  let pending=false;
+  const observer=new MutationObserver(()=>{
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(()=>{pending=false;harmoniserPiliersJoues(app);});
+  });
+  observer.observe(app,{childList:true,subtree:true});
+  harmoniserPiliersJoues(app);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observerPiliersJoues,{once:true});
+else observerPiliersJoues();
 function reagirPilierSphere(el){
   if(!el||el.classList.contains("played")||el.getAttribute("aria-disabled")==="true")return false;
   if(!el.closest("[onclick]"))return false;
