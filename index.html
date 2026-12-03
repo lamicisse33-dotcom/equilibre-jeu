@@ -70,6 +70,7 @@
      et les favoris gardent quand même la balance de KHALAM. -->
 <link rel="icon" type="image/webp" href="data:image/webp;base64,UklGRvYEAABXRUJQVlA4IOoEAAAwGwCdASpAAEAAPjEWiEKiISEVCZ7kIAMEoAtkeYDlgEcKeb3AB6HNuH5gP1d9Zn0I+gB+rvWPegB5Y/7c/B7+13pVUg78Ysma93/KD8jtQ5/aPx7yxH6H/YPyk5gO46/1vGDTGP8H51n+7/bPyA9tHzv/rvcE/kf83/yH9r/dX9//Er6KX7KIi4Z+mL13U9qHbA4POjrvPLmWQhYnTdzZcUp7Z0PsA1GUqWQqMgOR/mBtKfPgxOb6DYlT9Ed5yQDwJWZCjXmxKKveEnsH2WIqdkyMUF792oASP3uwORybG+QAAP7/6CFT1xK0HZBYq4tZlf6qsBmnP/qCJLvrp4U5nCAeAebLSMnJEFDuEUd2WHrD5zQflPc3/TUWz3lAZUr7/ZgrTxVKeKNuf2efn9HSsamK9mHGfNZi3Vz9aaAd6aGLFuSTr4FhkzZ1c1FmC22USAP2sCEf+QgOMnIb/wVff/1M/KrQznzJo1MKrQOJeI5OnyL+Dz5FzUqPOUdPCv+c0b17mfzKB6bFrPr23gMocR+dEhrLsWkfYNxZ53fjAeZvBDVFhc78hIgUAlq1ppeEncG/12uobsq//ltvSeEhPSou2rWdNLlbDte+xoefR2lM4X6Zi/p4bdMNUjJtpD/qGSj0P8E+upTmmUtk3hMCk+zf3rWy3VhWmqenVtK7jy90nDUQivGvtYvwGxmM0IHxGaQkJJCiqvzFGcp2b4w1NI8HMfDvTgdmll/GnL4ajIvqGlSXvWXEjFwztFMHSUD1CDYnSutV+M2qNwD25aercjRN/mJbYefSjYIJ9++jth0u/SV/sOzV/bEJXgdKUjk3emFn5JsshXA7U9JbaMyaSMZAa+GCsqZaH7+zR0DaI/jZ2P+q/emRMe8Ltr6Q3/56FMvVJrrYikXby4MPlef/8Q7Kr7VZ0ytz61kEkHPs/BBGUIdk0/LbkVBNIZV/fLlzvFAUGyDXrCOCQsm/EnzdwFDGvX8n85NnGfaZZZpgonz/mIavCsOrOcc/qVI86SEaHscxx822913P3iWjz8dkfa+JFHd8Ipbqgy9vgQ6HIZFXaMvBC2BzXG754Sb8fRl1oRDL/hlpI43E86Ai/QaffbT3q5vvpBJkYtn4/hzu/zJipMgrxNj9PcHalJOfIE8GwRJwJW2wPVlT+LStaBDJ13bZT/5Z2llBkeS/7QkiViU8Yqu4NFNS6KWo6MSUBtL1DRv/G2rT5VLErpUebGdt9Yt3JSveGMW7v2UzbP6Tu9zMsC94pbFlNAV7E1BxhswfDj8DsNlH6oz4yrBpi3u0wDtdXrGtd0eo//XBio9OhXLM//V+gNXv/8ocFvuJjZW1zDOCwI2dXaGRnFWxK5m2IR2RmQdRCPp/L0glFT9z695G5DCIBUjP//u1rsY9OVUeQISRYLqTb7f+ycR+mDcLohvsO1t1yUKT7owvjr3fshZSQyZHIHGk2ev5Qc2dSJdvZeNUJ97dwh2iLlyDyymbsJ0ihTxgPZbC3Hy5ay84DMOh71BbX0PCP5u1R9qQzBXD2epf/0Pj8zSv8vWApEfk9o1Udvi3oP9VVF1B8USTt951PcXsglNf/9LMM+l2EwXOcYL+qsikrvh64+3Psi4qxHmvJBbR2UvvMezvdHJRNPJWdHvGdmx/38Y1wRzEd7kXetmtjHJZgAAA"/>
 <link rel="manifest" href="manifest.json"/>
+<script src="sphere-piliers.js?v=99.01"></script>
 <title>⚖️ ÉQUILIBRE — Les 4 Piliers de Vie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
@@ -1759,6 +1760,7 @@ html.lite .bd-ball{transition:opacity 0.2s ease;}
 
 <!-- Firebase remplacé par API REST -->
 
+<link rel="stylesheet" href="sphere-piliers.css?v=99.01"/>
 </head>
 <body>
 <div id="preload" style="position:fixed;inset:0;z-index:99999;background:#07040f;
@@ -2329,7 +2331,7 @@ document.addEventListener("visibilitychange",function(){
 // ════════════════════════════════════════════════
 // DONNÉES
 // ════════════════════════════════════════════════
-const BUILD_TAG="v98.43";
+const BUILD_TAG="v99.01";
 
 /* ── Bonus du Destin — « Le Verdict de la Balance » ──────────────
    Interrupteur global. false = le mini-jeu n'est JAMAIS déclenché
@@ -10201,7 +10203,7 @@ function renderDuelJeu(app){
       var bloque=(phase==="choixBase2" && nbValide===0 && aCouleur);
       if(bloque){
         piliersHtml+='<div style="display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0.32;filter:grayscale(0.7)">'
-          +'<div style="cursor:not-allowed">'+pilierCard(p,{size:'sm'})+'</div>'
+          +'<div style="cursor:not-allowed">'+pilierSphere(p,{size:'sm'})+'</div>'
           +'<div style="font-size:8px;color:var(--muted);font-weight:700">aucune carte</div>'
           +'</div>';
       } else {
@@ -10209,7 +10211,7 @@ function renderDuelJeu(app){
         var _sug=(p===_suggPd);
         piliersHtml+='<div style="display:flex;flex-direction:column;align-items:center;gap:4px'+(_clic?'':';opacity:0.45')+'">'
           +'<div '+(_clic?'onclick="AUDIO.sfxClickUnique();DUEL.choisirBase(\''+p+'\')" style="cursor:pointer'+(_sug?'':'')+'"':'style="cursor:default"')+'>'
-          +pilierCard(p,{size:'sm'})
+          +pilierSphere(p,{size:'sm'})
           +'</div>'
           +'<div style="font-size:8px;color:'+(_sug?'var(--goldL)':st.accent)+';font-weight:700">'+(_sug?'✨ ':'')+nbValide+' carte'+(nbValide!==1?'s':'')+'</div>'
           +'</div>';
@@ -11173,6 +11175,8 @@ document.addEventListener("visibilitychange",function(){
 // après coup. On saute les éléments qui jouent déjà leur propre son.
 document.addEventListener("pointerdown",function(ev){
   try{
+    var orb=ev.target && ev.target.closest && ev.target.closest(".pillar-orb");
+    if(orb && reagirPilierSphere(orb)) return;
     var el=ev.target && ev.target.closest && ev.target.closest(
       'button,[onclick],.mtuile2,.mlame2,.plq-in2,.duel-plaque,.sb-boule,input[type="range"]');
     if(!el) return;
@@ -11414,7 +11418,9 @@ function ajusterMain(){
   // Réserver la place de trois rangs même lorsque des cartes ont été jouées.
   // Cela évite que les cartes grossissent au fil de la partie.
   var referenceW=4*110*0.86+3*6.8;
-  var referenceH=120*0.86+116*0.86+34;
+  var viewport=t.closest(".game-viewport");
+  var spheres=!!(viewport && viewport.querySelector(".pillar-orb"));
+  var referenceH=spheres && window.innerWidth>=600?96*0.86+98*0.86+9:120*0.86+116*0.86+34;
   naturalW=Math.max(naturalW,referenceW);
   naturalH=Math.max(naturalH,referenceH);
   var usableW=Math.max(0,t.clientWidth-px-18);
@@ -11422,8 +11428,8 @@ function ajusterMain(){
   if(!naturalW||!naturalH||!usableW||!usableH)return;
   // Redimensionner les cartes réelles en fonction de la place SUR le tapis.
   // Sur un écran large, les marges rendent les rangées moins tassées.
-  var fraction=t.clientWidth<600?1.00:1.02;
-  var inset=Math.max(6,Math.min(20,usableH*0.04));
+  var fraction=spheres && window.innerWidth>=600?0.84:t.clientWidth<600?1.00:1.02;
+  var inset=spheres?Math.max(2,Math.min(6,usableH*0.012)):Math.max(6,Math.min(20,usableH*0.04));
   var scaleW=Math.min(3.25,usableW*fraction/naturalW);
   var scaleH=Math.max(0.05,(usableH-2*inset-4)/naturalH);
   var scale=Math.max(0.05,Math.min(scaleW,scaleH));
@@ -11433,7 +11439,7 @@ function ajusterMain(){
   // Placer les cartes au centre du tapis si le format laisse du vide.
   var cardH=g.scrollHeight||g.offsetHeight;
   var surplus=Math.max(0,usableH-cardH);
-  g.style.marginTop=Math.round(Math.min(150,Math.max(0,(surplus-inset)*0.42)))+"px";
+  g.style.marginTop=Math.round(Math.min(150,Math.max(0,(surplus-inset)*(spheres?0.5:0.42))))+"px";
 }
 window.addEventListener("resize",function(){ try{ ajusterMain(); }catch(e){} });
 
@@ -12314,7 +12320,7 @@ function aperçuMain(main,jokers){
     if(_iR>=2&&tranche.length>=4){_kR=0.86;_gR=6.8;}
     // La maquette n'a pas le même aplatissement d'un rang à l'autre : hauteur
     // de référence propre à chaque rang, relevée sur elle.
-    var _hR=[120,116,118][_iR]||118;
+    var _hR=(window.innerWidth>=600?[96,98,98]:[120,116,118])[_iR]||118;
     // ── Perspective par carte (mesurée sur la maquette) ────────────────────
     // Chaque carte a sa propre inclinaison : le bas glisse vers l'extérieur
     // d'autant plus que la carte est loin du centre de fuite (x≈670 sur la
@@ -18719,7 +18725,7 @@ function renderJeu(app){
           const bloque=nbCom===0;
           const sug=(!bloque && p===_suggForce);
           return`<div style="display:flex;flex-direction:column;align-items:center;gap:4px${bloque?';opacity:0.3;filter:grayscale(0.75)':''}">
-            ${bloque?`<div style="cursor:not-allowed">${pilierCard(p,{size:"sm"})}</div>`:`<div${sug?' id="cible-guide"':''}>${pilierCard(p,{size:"sm",onClick:`AUDIO.sfxClickUnique();G.choisirBase('${p}')`})}</div>`}
+            ${bloque?`<div style="cursor:not-allowed">${pilierSphere(p,{size:"sm"})}</div>`:`<div${sug?' id="cible-guide"':''}>${pilierSphere(p,{size:"sm",onClick:`AUDIO.sfxClickUnique();G.choisirBase('${p}')`})}</div>`}
           </div>`;
         }).join("")}
       </div>
@@ -18737,7 +18743,7 @@ function renderJeu(app){
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:min(6px,1.5vw);width:100%;margin-bottom:12px">
         ${PILIERS.map(p=>`
           <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-            ${pilierCard(p,{size:"sm",played:p===j.b1})}
+            ${pilierSphere(p,{size:"sm",played:p===j.b1})}
             ${p===j.b1?`<div style="font-size:8px;color:var(--gold);font-weight:700;letter-spacing:1px">✦ JOUÉ ✦</div>`:""}
           </div>`).join("")}
       </div>
@@ -18771,8 +18777,8 @@ function renderJeu(app){
             ${isIA
               // Le pilier ouvert par l'IA : un filet de lumière très fin, à sa
               // couleur, pour qu'on voie tout de suite lequel elle a joué.
-              ? `<div class="pilier-ia" style="--acc:${stP.accent}">${pilierCard(p,{size:"sm",played:true})}</div>`
-              : `<div${p===_suggP?' id="cible-guide"':''}>${pilierCard(p,{size:"sm",onClick:`G.j1RepondIA('${p}')`})}</div>`
+              ? `<div class="pilier-ia" style="--acc:${stP.accent}">${pilierSphere(p,{size:"sm",played:true})}</div>`
+              : `<div${p===_suggP?' id="cible-guide"':''}>${pilierSphere(p,{size:"sm",onClick:`G.j1RepondIA('${p}')`})}</div>`
             }
             ${isIA
               ? `<div style="font-size:9px;font-weight:900;color:${stP.accent};
@@ -19074,7 +19080,7 @@ function renderJeu(app){
     <!-- Header (figé) -->
     <header class="topbar" style="flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
       <div style="font-size:10px;color:${iaPr.couleur};font-weight:700">${iaPr.icon} ${iaPr.nom} · ${S.diff}${S.survieActif?` <span style="color:var(--red)">❤️×${S.viesSurvie}</span>`:""}</div>
-      <div style="font-size:15px;font-weight:900;color:var(--goldL);font-family:'Cinzel',serif;letter-spacing:2px;text-shadow:0 0 14px rgba(240,208,96,0.35)">⚖️ ÉQUILIBRE</div>
+      <div class="orb-brand"><b>⚖ KHALAM</b><small>TON ÉQUILIBRE</small></div>
     <button onclick="const m=AUDIO.toggleMute();this.textContent=m?'🔇':'🔊'" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
         background:radial-gradient(circle at 35% 30%,#1c1626,#0a0812);border:1.5px solid rgba(212,175,55,0.65);
         box-shadow:0 0 10px rgba(212,175,55,0.25),inset 0 1px 0 rgba(255,255,255,0.08);

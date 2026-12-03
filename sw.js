@@ -12,11 +12,17 @@
    - HTML : réseau d'abord (tes mises à jour s'appliquent en ligne), repli cache hors-ligne.
    - Icônes/manifeste : cache d'abord.
    Pense à changer VERSION quand tu déploies une nouvelle version du jeu. */
-const VERSION = "equilibre-v98-50-menu-allege";
+const VERSION = "equilibre-v99-01-spheres";
 const SHELL = [
   "./",
   "./index.html",
   "./table-equilibre.webp",
+  "./sphere-piliers.css?v=99.01",
+  "./sphere-piliers.js?v=99.01",
+  "./pilier-spiritualite.webp",
+  "./pilier-amour.webp",
+  "./pilier-sante.webp",
+  "./pilier-argent.webp",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
