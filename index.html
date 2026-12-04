@@ -12519,7 +12519,7 @@ const G={
       mainRepJ1:[],mainRepJ2:[],mainJokJ1:[],mainJokJ2:[],
       selTemp:[..._deal.j1],   // Option B : tout est gardé au départ, on écarte
       selValidee:false,        // passe à true au clic sur Valider (anti-double fenêtre)
-      s1:0,s2:0,manche:1,total:12,premier:(Math.random()<0.5?"j1":"ia"),
+      s1:0,s2:0,manche:1,total:12,premier:(function(){const cle="equilibre_premier_ouvre";try{const dernier=localStorage.getItem(cle);const suivant=dernier==="ia"?"j1":"ia";localStorage.setItem(cle,suivant);return suivant;}catch(e){return Math.random()<0.5?"j1":"ia";}})(),
       // Cartes légendaires : une partie sur TROIS seulement. Un compteur durable
       // décide à l'avance, pour que la Suprême et le Fantôme redeviennent un
       // événement rare au lieu d'apparaître à chaque partie.
