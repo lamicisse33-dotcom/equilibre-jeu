@@ -12519,7 +12519,7 @@ const G={
       mainRepJ1:[],mainRepJ2:[],mainJokJ1:[],mainJokJ2:[],
       selTemp:[..._deal.j1],   // Option B : tout est gardé au départ, on écarte
       selValidee:false,        // passe à true au clic sur Valider (anti-double fenêtre)
-      s1:0,s2:0,manche:1,total:12,premier:"j1",
+      s1:0,s2:0,manche:1,total:12,premier:(Math.random()<0.5?"j1":"ia"),
       // Cartes légendaires : une partie sur TROIS seulement. Un compteur durable
       // décide à l'avance, pour que la Suprême et le Fantôme redeviennent un
       // événement rare au lieu d'apparaître à chaque partie.
@@ -12633,7 +12633,29 @@ const G={
       else if(S.diff==="Débutant"){j.mainRepJ2=shuffle([...j.allRepJ2]).slice(0,10);}
       else{const s=[...j.allRepJ2].sort((a,b)=>b.pts-a.pts);j.mainRepJ2=[...s.slice(0,8),...shuffle(s.slice(8)).slice(0,2)];}
       j.mainJokJ2=[...j.allJokJ2];
-      j.phase="choixBase";
+      // Le premier ouvreur est tiré au sort au début de chaque nouvelle partie.
+      // Les manches suivantes alternent déjà grâce à j.premier dans mancheSuivante().
+      if(j.premier==="ia"){
+        const piliersDispo=PILIERS.filter(p=>
+          PILIERS.some(p2=>p2!==p&&j.mainRepJ2.some(c=>c.combo===mkCombo(p,p2)))
+        );
+        if(!piliersDispo.length){ j.b2=pick(PILIERS); }
+        else if(S.diff==="Débutant"){ j.b2=pick(piliersDispo); }
+        else {
+          const note=p=>{
+            const cs=j.mainRepJ2.filter(c=>c.combo.includes(p));
+            if(!cs.length) return -1;
+            let mx=0,som=0;
+            cs.forEach(c=>{const v=c.pts||0;som+=v;if(v>mx)mx=v;});
+            return mx*1000+som+cs.length*10;
+          };
+          const trie=[...piliersDispo].sort((a,b)=>note(b)-note(a));
+          j.b2=(S.diff==="Expert"||Math.random()<0.85)?trie[0]:pick(piliersDispo);
+        }
+        j.phase="iaChoisitBase";
+      } else {
+        j.phase="choixBase";
+      }
       S.ecran="jeu";
       render();
     });
