@@ -420,6 +420,7 @@ body.hab-clair [style*="background:rgba(0,0,0,0.35"]{background:rgba(74,56,22,0.
 @keyframes zoomTableIn{from{opacity:0;transform:translateY(14px) scale(0.94)}to{opacity:1;transform:none}}
 .main-table .rang:nth-child(2){margin-bottom:calc(24px * var(--kv));}
 .main-table .rang:last-child{margin-bottom:0;}
+.main-table.main-table-mobile .rang:not(:last-child){margin-bottom:calc(12px * var(--kv));}
 /* Chaque carte est COUCHÉE : écrasement vertical léger (2D — la bascule 3D
    effaçait le contenu des cartes sur Safari/iPhone).
    L'inclinaison n'est plus posée ici : aperçuMain() la calcule carte par
@@ -2331,7 +2332,7 @@ document.addEventListener("visibilitychange",function(){
 // ════════════════════════════════════════════════
 // DONNÉES
 // ════════════════════════════════════════════════
-const BUILD_TAG="v99.02";
+const BUILD_TAG="v99.05";
 
 /* ── Bonus du Destin — « Le Verdict de la Balance » ──────────────
    Interrupteur global. false = le mini-jeu n'est JAMAIS déclenché
@@ -11417,10 +11418,11 @@ function ajusterMain(){
   var naturalH=g.scrollHeight||g.offsetHeight;
   // Réserver la place de trois rangs même lorsque des cartes ont été jouées.
   // Cela évite que les cartes grossissent au fil de la partie.
-  var referenceW=4*110*0.86+3*6.8;
+  var mobile=t.classList.contains("main-table-mobile");
+  var referenceW=mobile ? 3*110*0.86+2*9.7 : 4*110*0.86+3*6.8;
   var viewport=t.closest(".game-viewport");
   var spheres=!!(viewport && viewport.querySelector(".pillar-orb"));
-  var referenceH=spheres && window.innerWidth>=600?96*0.86+98*0.86+9:120*0.86+116*0.86+34;
+  var referenceH=mobile ? (120+116+118)*0.86+2*12 : spheres && window.innerWidth>=600?96*0.86+98*0.86+9:120*0.86+116*0.86+34;
   naturalW=Math.max(naturalW,referenceW);
   naturalH=Math.max(naturalH,referenceH);
   var usableW=Math.max(0,t.clientWidth-px-18);
@@ -11439,7 +11441,7 @@ function ajusterMain(){
   // Placer les cartes au centre du tapis si le format laisse du vide.
   var cardH=g.scrollHeight||g.offsetHeight;
   var surplus=Math.max(0,usableH-cardH);
-  g.style.marginTop=Math.round(Math.min(150,Math.max(0,(surplus-inset)*(spheres?0.5:0.42))))+"px";
+  g.style.marginTop=Math.round(mobile ? surplus/2 : Math.min(150,Math.max(0,(surplus-inset)*(spheres?0.5:0.42))))+"px";
 }
 window.addEventListener("resize",function(){ try{ ajusterMain(); }catch(e){} });
 
@@ -12301,7 +12303,8 @@ function aperçuMain(main,jokers){
     return a.combo<b.combo?-1:a.combo>b.combo?1:b.pts-a.pts;
   });
   specialesTable.forEach(function(c){cs.push(c);});
-  const PAR_RANG=4;
+  const mobile = window.matchMedia("(max-width: 599px) and (orientation: portrait)").matches;
+  const PAR_RANG=mobile ? 3 : 4;
   let rangs="";
   for(let d=0;d<cs.length;d+=PAR_RANG){
     const tranche=cs.slice(d,d+PAR_RANG);
@@ -12359,7 +12362,7 @@ function aperçuMain(main,jokers){
   // Les cartes visibles, dans l'ordre affiché : zoomCarteTable() y pioche.
   _MAIN_VUE=cs;
 
-  return`<!--HAND--><div class="mt-or" style="margin-left:-4px;margin-right:-4px"><div class="main-table game-table">
+  return`<!--HAND--><div class="mt-or" style="margin-left:-4px;margin-right:-4px"><div class="main-table game-table${mobile ? " main-table-mobile" : ""}">
     <div class="main-grille cards-grid">${rangs}</div>
   </div></div>`;
 }
