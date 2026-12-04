@@ -2332,7 +2332,7 @@ document.addEventListener("visibilitychange",function(){
 // ════════════════════════════════════════════════
 // DONNÉES
 // ════════════════════════════════════════════════
-const BUILD_TAG="v99.05";
+const BUILD_TAG="v99.06";
 
 /* ── Bonus du Destin — « Le Verdict de la Balance » ──────────────
    Interrupteur global. false = le mini-jeu n'est JAMAIS déclenché
@@ -11422,7 +11422,7 @@ function ajusterMain(){
   var referenceW=mobile ? 3*110*0.86+2*9.7 : 4*110*0.86+3*6.8;
   var viewport=t.closest(".game-viewport");
   var spheres=!!(viewport && viewport.querySelector(".pillar-orb"));
-  var referenceH=mobile ? (120+116+118)*0.86+2*12 : spheres && window.innerWidth>=600?96*0.86+98*0.86+9:120*0.86+116*0.86+34;
+  var referenceH=mobile ? 3*156*0.86+2*12 : spheres && window.innerWidth>=600?96*0.86+98*0.86+9:120*0.86+116*0.86+34;
   naturalW=Math.max(naturalW,referenceW);
   naturalH=Math.max(naturalH,referenceH);
   var usableW=Math.max(0,t.clientWidth-px-18);
@@ -12323,7 +12323,7 @@ function aperçuMain(main,jokers){
     if(_iR>=2&&tranche.length>=4){_kR=0.86;_gR=6.8;}
     // La maquette n'a pas le même aplatissement d'un rang à l'autre : hauteur
     // de référence propre à chaque rang, relevée sur elle.
-    var _hR=(window.innerWidth>=600?[96,98,98]:[120,116,118])[_iR]||118;
+    var _hR=mobile ? 156 : ((window.innerWidth>=600?[96,98,98]:[120,116,118])[_iR]||118);
     // ── Perspective par carte (mesurée sur la maquette) ────────────────────
     // Chaque carte a sa propre inclinaison : le bas glisse vers l'extérieur
     // d'autant plus que la carte est loin du centre de fuite (x≈670 sur la
@@ -12354,8 +12354,12 @@ function aperçuMain(main,jokers){
       // perspective(P) + rotateX(A) produit exactement ce trapèze. Mettre
       // TRAPEZE_A à 0 revient au rendu précédent, sans aucune 3D.
       var _p3d=TRAPEZE_A>0?' perspective('+Math.round(TRAPEZE_P*_hR)+'px) rotateX('+TRAPEZE_A+'deg)':'';
-      return '<div class="pile table-card" onclick="zoomCarteTable('+(d+i)+')" style="cursor:pointer;transform:rotate('+(_rot[i]||0).toFixed(2)+'deg) skewX('+(sk*180/Math.PI).toFixed(2)+'deg)'+_p3d+'">'
-        +'<div class="table-card-sway">'+carteK(c,{couche:true},_kR,_hR)+'</div></div>';
+      // Sur téléphone, dessiner des cartes au format portrait, légèrement inclinées.
+      const pose = mobile
+        ? 'rotate('+((i-(_n-1)/2)*4)+'deg) perspective(700px) rotateX(8deg)'
+        : 'rotate('+(_rot[i]||0).toFixed(2)+'deg) skewX('+(sk*180/Math.PI).toFixed(2)+'deg)'+_p3d;
+      return '<div class="pile table-card" onclick="zoomCarteTable('+(d+i)+')" style="cursor:pointer;transform:'+pose+'">'
+        +'<div class="table-card-sway">'+carteK(c,{couche:!mobile},_kR,_hR)+'</div></div>';
     }).join("")}</div>`;
   }
 
