@@ -12,10 +12,11 @@
    - HTML : réseau d'abord (tes mises à jour s'appliquent en ligne), repli cache hors-ligne.
    - Icônes/manifeste : cache d'abord.
    Pense à changer VERSION quand tu déploies une nouvelle version du jeu. */
-const VERSION = "equilibre-v99-08";
+const VERSION = "equilibre-v99-09";
 const SHELL = [
   "./",
   "./index.html",
+  "./duel-presence.js?v=1",
   "./table-equilibre.webp",
   "./sphere-piliers.css?v=99.01",
   "./sphere-piliers.js?v=99.01",
