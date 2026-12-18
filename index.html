@@ -12265,7 +12265,7 @@ function aperçuMain(main,jokers,direct=false){
       const pose = mobile
         ? 'rotate('+((i-(_n-1)/2)*4)+'deg) perspective(700px) rotateX(8deg)'
         : 'rotate('+(_rot[i]||0).toFixed(2)+'deg) skewX('+(sk*180/Math.PI).toFixed(2)+'deg)'+_p3d;
-      return '<div class="pile table-card" '+(direct?'role="button" tabindex="0" aria-label="Jouer '+esc(c.name)+'" onclick="G.jouerDirect(&quot;'+c.id+'&quot;)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}':'onclick="zoomCarteTable('+(d+i)+')"')+' style="cursor:pointer;touch-action:manipulation;transform:'+pose+'">'
+      return '<div class="pile table-card" '+(direct?'role="button" tabindex="0" aria-label="Jouer '+esc(c.name)+'" onclick="G.jouerDirect(&quot;'+c.id+'&quot;)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}"':'onclick="zoomCarteTable('+(d+i)+')"')+' style="cursor:pointer;touch-action:manipulation;transform:'+pose+'">'
         +'<div class="table-card-sway">'+carteK(c,{couche:!mobile},_kR,_hR)+'</div></div>';
     }).join("")}</div>`;
   }
