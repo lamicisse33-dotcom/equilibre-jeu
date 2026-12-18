@@ -1804,7 +1804,19 @@ html.lite .bd-ball{transition:opacity 0.2s ease;}
 <!-- Firebase remplacé par API REST -->
 
 <link rel="stylesheet" href="sphere-piliers.css?v=99.01"/>
-</head>
+<style>
+.test-direct .table-card-sway{animation:none!important;transform:none!important}
+.test-direct .table-card .carte-rep:hover{transform:none!important}
+.te-emblem{appearance:none;border:0;background:none;padding:4px 2px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;border-radius:50%;line-height:1}
+.te-emblem[aria-disabled="true"]{opacity:.38;filter:grayscale(.7);cursor:default}
+.test-direct .table-card:hover .te-emblem:not([aria-disabled="true"]) span,.te-emblem[aria-pressed="true"] span,.te-emblem:focus-visible span{filter:brightness(1.45) drop-shadow(0 0 5px var(--ec)) drop-shadow(0 0 8px var(--ec));outline:1px solid var(--ec)}
+.te-targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:3px 0}
+.te-target{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff24;border-radius:11px;min-height:62px;color:var(--muted);font-size:10px;background:#0c0b19}
+.te-target.te-lit{border-color:var(--ec);box-shadow:inset 0 0 19px var(--ec),0 0 10px var(--ec);color:#fff}
+.te-info{font-size:12px;color:var(--goldL);text-align:center;min-height:18px;padding:2px;font-weight:700}
+.te-actions{display:flex;justify-content:center;gap:4px;min-height:25px;align-items:center;flex-wrap:wrap}
+.te-actions button{font:inherit;font-size:11px;color:var(--goldL);border:1px solid #b8914e;background:#1a1426;border-radius:7px;padding:4px 8px;cursor:pointer}
+</style></head>
 <body>
 <div id="preload" style="position:fixed;inset:0;z-index:99999;background:#07040f;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
@@ -11785,7 +11797,7 @@ function carteRepHTML(c,opts={}){
 
       <div class="card-emblems-center" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
         display:flex;align-items:center;gap:2px;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.30))">
-        ${embleme(p1,st1,28,0)}${embleme(p2,st2,28,0)}
+        ${opts.testEmblems?teEmblem(c,p1,st1,embleme(p1,st1,28,0)):embleme(p1,st1,28,0)}${opts.testEmblems?teEmblem(c,p2,st2,embleme(p2,st2,28,0)):embleme(p2,st2,28,0)}
       </div>
 
       <span class="card-bottom-fleuron" aria-hidden="true"></span>
@@ -12265,15 +12277,15 @@ function aperçuMain(main,jokers,direct=false){
       const pose = mobile
         ? 'rotate('+((i-(_n-1)/2)*4)+'deg) perspective(700px) rotateX(8deg)'
         : 'rotate('+(_rot[i]||0).toFixed(2)+'deg) skewX('+(sk*180/Math.PI).toFixed(2)+'deg)'+_p3d;
-      return '<div class="pile table-card" '+(direct?'role="button" tabindex="0" aria-label="Jouer '+esc(c.name)+'" onclick="G.jouerDirect(&quot;'+c.id+'&quot;)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}"':'onclick="zoomCarteTable('+(d+i)+')"')+' style="cursor:pointer;touch-action:manipulation;transform:'+pose+'">'
-        +'<div class="table-card-sway">'+carteK(c,{couche:!mobile},_kR,_hR)+'</div></div>';
+      return '<div class="pile table-card" '+(direct?'data-te-card="'+esc(c.id)+'"':'onclick="zoomCarteTable('+(d+i)+')"')+' style="touch-action:manipulation;transform:'+pose+'">'
+        +'<div class="table-card-sway">'+carteK(c,{couche:!mobile,testEmblems:direct},_kR,_hR)+'</div></div>';
     }).join("")}</div>`;
   }
 
   // Les cartes visibles, dans l'ordre affiché : zoomCarteTable() y pioche.
   _MAIN_VUE=cs;
 
-  return`<!--HAND--><div class="mt-or" style="margin-left:-4px;margin-right:-4px"><div class="main-table game-table${mobile ? " main-table-mobile" : ""}">
+  return`<!--HAND--><div class="mt-or" style="margin-left:-4px;margin-right:-4px"><div class="main-table game-table${mobile ? " main-table-mobile" : ""}${direct?" test-direct":""}">
     <div class="main-grille cards-grid">${rangs}</div>
   </div></div>`;
 }
@@ -12644,14 +12656,14 @@ const G={
   },
 
   // Test : une carte ouvre directement sa combinaison, sans étape de piliers.
-  jouerDirect(id){
+  jouerDirect(id,pilier){
     const j=S.jeu;
     if(!j || j.phase!=="choixBase" || j.phaseEchange) return;
     const card=j.mainRepJ1.find(c=>c.id===id);
     if(!card) return;
     const parts=String(card.combo).split("+");
     if(parts.length!==2 || parts[0]===parts[1] || !parts.every(p=>PILIER[p])) return;
-    j.b1=parts[0]; j.b2=parts[1]; j.cb=card.combo;
+    j.b1=parts.includes(pilier)?pilier:parts[0]; j.b2=parts.find(p=>p!==j.b1); j.cb=card.combo;
     j.repChoisie=null; j.repIA=null; j.iaDabord=false; j.phase="afficheBases";
     G.selRep(id,true);
   },
@@ -18658,6 +18670,74 @@ function coachOnboarding(phase){
     +'<strong style="color:var(--goldL);font-family:\'Cinzel\',serif">👋 Guide</strong> · '+t+'</div>';
 }
 
+let tePending=null,teBusy=false;
+function teLegal(j,c,p){
+ if(!j||!c||!c.combo.split("+").includes(p)||j.phaseEchange)return false;
+ return j.phase==="choixBase"||(j.phase==="afficheBases"&&!j.repChoisie&&c.combo===j.cb&&p===j.b1);
+}
+function teEmblem(c,p,st,html){
+ const j=S.jeu,ok=teLegal(j,c,p),sel=!!(tePending&&tePending.j===j&&tePending.m===j.manche&&tePending.id===c.id&&tePending.p===p);
+ return '<button type="button" class="te-emblem" data-id="'+esc(c.id)+'" data-pilier="'+esc(p)+'" aria-label="'+esc(c.name+' : '+p)+'" aria-disabled="'+(!ok)+'" aria-pressed="'+sel+'" style="--ec:'+st.accent+'" onclick="event.stopPropagation();teTouch(this)">'+html+'</button>';
+}
+function teHighlight(j){
+ document.querySelectorAll(".te-emblem").forEach(el=>el.setAttribute("aria-pressed",String(!!(tePending&&el.dataset.id===tePending.id&&el.dataset.pilier===tePending.p))));
+ document.querySelectorAll(".te-target").forEach(el=>el.classList.toggle("te-lit",el.dataset.pilier===(tePending?.p||j.b1)||el.dataset.pilier===j.b2));
+ const msg=document.querySelector(".te-info");if(msg&&tePending)msg.textContent=tePending.p+" activé · touche encore le même emblème";
+}
+function teTouch(el){
+ const j=S.jeu,id=el.dataset.id,p=el.dataset.pilier,c=j?.mainRepJ1.find(x=>x.id===id);
+ if(teBusy||!teLegal(j,c,p))return;
+ if(!tePending||tePending.j!==j||tePending.m!==j.manche||tePending.id!==id||tePending.p!==p){
+  tePending={j,m:j.manche,id,p};teHighlight(j);try{AUDIO.sfxClickUnique();}catch(_){}return;
+ }
+ teBusy=true;G.stopTimer();const m=j.manche,phase=j.phase;
+ const source=el.closest(".table-card"),target=[...document.querySelectorAll(".te-target")].find(x=>x.dataset.pilier===p);
+ const done=()=>{tePending=null;teBusy=false;if(S.jeu!==j||j.manche!==m||j.phase!==phase||!teLegal(j,c,p))return;if(phase==="choixBase")G.jouerDirect(id,p);else G.selRep(id,true);};
+ if(!source||!target){done();return;}
+ const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),clone=source.cloneNode(true);
+ clone.style.cssText="position:fixed;left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px;z-index:9990;pointer-events:none;transform:none;overflow:hidden";
+ clone.querySelectorAll("button").forEach(e=>{e.tabIndex=-1;e.removeAttribute("onclick")});document.body.appendChild(clone);source.style.visibility="hidden";
+ const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
+ const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?80:460;
+ const anim=clone.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.13)",opacity:0}],{duration,easing:"ease-in",fill:"forwards"});
+ let finished=false;const finish=()=>{if(finished)return;finished=true;clone.remove();source.style.visibility="";done()};anim.onfinish=finish;anim.oncancel=finish;setTimeout(finish,duration+80);
+}
+let teLastIA=null;
+function teAnimateIA(j){
+ if(!j.repIA||!j.b2||!["afficheBases","apresReponses","fin"].includes(j.phase))return;
+ if(teLastIA&&teLastIA.j===j&&teLastIA.m===j.manche&&teLastIA.id===j.repIA.id)return;
+ const target=[...document.querySelectorAll(".te-target")].find(x=>x.dataset.pilier===j.b2);
+ if(!target)return;
+ teLastIA={j,m:j.manche,id:j.repIA.id};
+ const b=target.getBoundingClientRect(),box=document.createElement("div");
+ box.style.cssText="position:fixed;left:"+Math.max(0,Math.min(innerWidth-76,b.left+b.width/2-38))+"px;top:12px;z-index:9989;pointer-events:none;width:76px";
+ box.innerHTML=carteK(j.repIA,{pose:true},.65,118);
+ document.body.appendChild(box);
+ const a=box.getBoundingClientRect(),dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
+ const duration=matchMedia("(prefers-reduced-motion: reduce)").matches?80:450;
+ const anim=box.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.15)",opacity:0}],{duration,easing:"ease-in",fill:"forwards"});
+ anim.onfinish=()=>box.remove();anim.oncancel=()=>box.remove();setTimeout(()=>box.remove(),duration+100);
+}
+function teTable(j){
+ if(tePending&&(tePending.j!==j||tePending.m!==j.manche||!teLegal(j,j.mainRepJ1.find(c=>c.id===tePending.id),tePending.p)))tePending=null;
+ const active=tePending?.p||j.b1;
+ const info=j.phase==="fin"?(j.msg||"Manche terminée"):j.phase==="apresReponses"?"Joker facultatif · bilan automatique":tePending?tePending.p+" activé · touche encore le même emblème":j.phase==="afficheBases"?"IA : "+(j.repIA?.name||"—")+" · "+(j.b2||"")+" · à toi de répondre":"Choisis un emblème, puis touche-le à nouveau";
+ const targets=PILIERS.map(p=>{
+  const played=p===j.b1?j.repChoisie:p===j.b2?j.repIA:null;
+  const who=p===j.b1?"Toi":p===j.b2?"IA":"";
+  return '<div class="te-target '+((p===active||p===j.b2)?"te-lit":"")+'" data-pilier="'+p+'" style="--ec:'+PILIER[p].accent+'">'+emblemeMini(p,31)+'<b>'+p+'</b><div style="font-size:9px;min-height:12px">'+(played?who+' · '+played.pts+' pts':(p===active?"Activé":p===j.b2?"IA · activé":"&nbsp;"))+'</div></div>';
+ }).join("");
+ let actions="";
+ if(j.phase==="afficheBases"){
+  actions+=j.mainJokJ1.filter(k=>k.id==="j3"||k.id==="j4").map(k=>'<button onclick="G.'+(k.id==="j3"?"useEspion()":"useEchangeLibre()")+'">'+k.icon+' '+k.name+'</button>').join("");
+  actions+=validesAvecSpeciales(j).filter(c=>!j.mainRepJ1.some(x=>x.id===c.id)).map(c=>'<button onclick="G.selRep(&quot;'+c.id+'&quot;)">'+esc(c.name)+'</button>').join("");
+  if(j.espionActif)actions+='<span>IA : '+j.repIAVues.map(c=>esc(c.name)+' '+c.pts).join(" · ")+'</span>';
+ }else if(j.phase==="apresReponses"){
+  actions=j.mainJokJ1.filter(k=>k.id==="j1"||k.id==="j2").map(k=>'<button onclick="G.appliquerJoker(&quot;'+k.id+'&quot;)">'+k.icon+' '+k.name+'</button>').join("");
+  if(j._teJokerManche!==j.manche){j._teJokerManche=j.manche;const m=j.manche;setTimeout(()=>{if(S.jeu===j&&j.manche===m&&j.phase==="apresReponses")G.appliquerJoker(null);},6500);}
+ }
+ return '<div class="te-targets">'+targets+'</div><div class="te-info" aria-live="polite">'+esc(info)+'</div><div class="te-actions">'+actions+'</div>'+aperçuMain(j.mainRepJ1,j.mainJokJ1,true);
+}
 function renderJeu(app){
   const j=S.jeu;
   if(j.phase==="iaChoisitBase"){ G.ouvrirDirectIA(); return; }
@@ -18976,6 +19056,7 @@ function renderJeu(app){
     </div>`;
   }
 
+  if(["choixBase","afficheBases","apresReponses","fin"].includes(j.phase)) content=teTable(j);
   // Découpe : tout ce qui précède la main reste FIGÉ ; seule la main (« VOS CARTES ») défile.
   // Découpe : tout ce qui précède le 1er repère <!--HAND--> reste FIGÉ ; le reste défile.
   var _mi=content.indexOf("<!--HAND-->");
@@ -19029,6 +19110,7 @@ function renderJeu(app){
     </section>
   </div>`;
 
+  teAnimateIA(j);
   // Filet de sécurité : la phase j1AChoisi ne devrait plus jamais être rendue
   // (l'IA répond immédiatement dans choisirBase). Si un chemin inattendu y
   // mène quand même, on la traverse aussitôt.
