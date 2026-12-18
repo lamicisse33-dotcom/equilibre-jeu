@@ -44,9 +44,10 @@
 -->
 <html lang="fr">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8"/>
 <!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-3JV4HCZD6N"></script>
+<!-- Analytics disabled in the test branch -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -2608,7 +2609,7 @@ function esc(s){
 // local et rien ne bloque jamais une partie.
 // ══════════════════════════════════════════════════════════════════════
 const SUPA={
-  url:"https://mguiuamwggokbirxbyqc.supabase.co",
+  url:"https://test-local.invalid",
   cle:"sb_publishable_OLw3XAyqiw_cur1ATMUWqA_9H9O3BVX"
 };
 // ══════════════════════════════════════════════════════════════════════
@@ -10811,7 +10812,7 @@ function guideTexte(){
   if(e==="selection") return {t:"La sélection",m:"Choisis tes <b>10 meilleures cartes</b> parmi les 12. Garde les plus fortes, et un peu de chaque combo pour pouvoir t'adapter."};
   if(e==="jeu" && S.jeu){
     var p=S.jeu.phase;
-    if(p==="choixBase") return {t:"À toi d'attaquer",m:"Touche <b>un seul pilier</b> pour le jouer : c'est ta force. L'adversaire devra répondre avec un pilier <b>différent</b> — la carte la plus forte remporte la manche."};
+    if(p==="choixBase") return {t:"À toi d'attaquer",m:"Touche directement <b>une carte</b> : sa combinaison impose la réponse. La carte la plus forte remporte la manche."};
     if(p==="iaChoisitBase") return {t:"Réponds à l'attaque",m:"L'adversaire a joué un pilier. Réponds en jouant une <b>carte d'un pilier différent</b> — la plus forte remporte la manche."};
     if(p==="afficheBases") return {t:"Joue ta carte",m:"Pose une carte de ton combo — <b>la plus forte l'emporte</b>. Garde tes cartes à 40 pour les gros enjeux. Tes jokers peuvent renverser la manche."};
     if(p==="apresReponses"||p==="fin") return {t:"Le verdict",m:"Les deux cartes sont révélées et les points comptés. La manche suivante démarre <b>toute seule</b>."};
@@ -12191,7 +12192,7 @@ function _fermerZoomTable(){
   _ZOOM_IDX=null;
 }
 
-function aperçuMain(main,jokers){
+function aperçuMain(main,jokers,direct=false){
   // À partir de la quatrième manche, les deux cartes spéciales rejoignent
   // visuellement la table jusqu'à leur utilisation. Elles restent distinctes
   // de la main normale et de la réserve, et s'adaptent au combo choisi.
@@ -12264,7 +12265,7 @@ function aperçuMain(main,jokers){
       const pose = mobile
         ? 'rotate('+((i-(_n-1)/2)*4)+'deg) perspective(700px) rotateX(8deg)'
         : 'rotate('+(_rot[i]||0).toFixed(2)+'deg) skewX('+(sk*180/Math.PI).toFixed(2)+'deg)'+_p3d;
-      return '<div class="pile table-card" onclick="zoomCarteTable('+(d+i)+')" style="cursor:pointer;transform:'+pose+'">'
+      return '<div class="pile table-card" '+(direct?'role="button" tabindex="0" aria-label="Jouer '+esc(c.name)+'" onclick="G.jouerDirect(&quot;'+c.id+'&quot;)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.click()}':'onclick="zoomCarteTable('+(d+i)+')"')+' style="cursor:pointer;touch-action:manipulation;transform:'+pose+'">'
         +'<div class="table-card-sway">'+carteK(c,{couche:!mobile},_kR,_hR)+'</div></div>';
     }).join("")}</div>`;
   }
@@ -12505,6 +12506,7 @@ const G={
     if(S.jeu.modifDestinManche>S.jeu.total) S.jeu.modifDestinManche=Math.max(2,S.jeu.total-1);
     S.jeu.mancheLeg=_mancheLegendaires(S.jeu);
     S.jeu.phase="choixBase"; S.ecran="jeu";
+    if(S.jeu.premier==="ia"){ S.jeu.b2=null; S.jeu.phase="iaChoisitBase"; G.ouvrirDirectIA(); }
     render();
     AUDIO.sfxStart();
     setTimeout(()=>{
@@ -12566,6 +12568,7 @@ const G={
           j.b2=(S.diff==="Expert"||Math.random()<0.85)?trie[0]:pick(piliersDispo);
         }
         j.phase="iaChoisitBase";
+        G.ouvrirDirectIA();
       } else {
         j.phase="choixBase";
       }
@@ -12638,6 +12641,33 @@ const G={
       if(j.selTemp.length===10) AUDIO.sfx10eme(); else AUDIO.sfxClickUnique();
     }
     render();
+  },
+
+  // Test : une carte ouvre directement sa combinaison, sans étape de piliers.
+  jouerDirect(id){
+    const j=S.jeu;
+    if(!j || j.phase!=="choixBase" || j.phaseEchange) return;
+    const card=j.mainRepJ1.find(c=>c.id===id);
+    if(!card) return;
+    const parts=String(card.combo).split("+");
+    if(parts.length!==2 || parts[0]===parts[1] || !parts.every(p=>PILIER[p])) return;
+    j.b1=parts[0]; j.b2=parts[1]; j.cb=card.combo;
+    j.repChoisie=null; j.repIA=null; j.iaDabord=false; j.phase="afficheBases";
+    G.selRep(id,true);
+  },
+
+  ouvrirDirectIA(){
+    const j=S.jeu;
+    if(!j || j.phase!=="iaChoisitBase") return;
+    const pool=j.mainRepJ2.filter(c=>c.combo.split("+").includes(j.b2));
+    const cards=pool.length?pool:j.mainRepJ2;
+    if(!cards.length){ j.b2=j.b2||PILIERS[0]; G.j1RepondIA(PILIERS.find(p=>p!==j.b2)); return; }
+    const sorted=[...cards].sort((a,b)=>b.pts-a.pts);
+    const chosen=S.diff==="Débutant"?pick(cards):(S.diff==="Expert"||Math.random()<.85?sorted[0]:pick(cards));
+    const parts=chosen.combo.split("+");
+    if(!parts.includes(j.b2))j.b2=parts[0];
+    const other=parts.find(p=>p!==j.b2);
+    G.j1RepondIA(other);
   },
 
   choisirBase(p){
@@ -13509,6 +13539,7 @@ const G={
         j.b2=(S.diff==="Expert"||Math.random()<0.85)?_tri[0]:pick(piliersDispo);
       }
       j.phase="iaChoisitBase";
+      G.ouvrirDirectIA();
     }
     else j.phase="choixBase";
     render();
@@ -15709,11 +15740,11 @@ function renderMenu(app){
           </button>
         </div>
         <div class="plq-img">
-          <button class="plq-in2 pl-duel" onclick="S.ecran='duel_menu';render()">
+          <button class="plq-in2 pl-duel" disabled title="Duel en ligne réservé à la version officielle pendant ce test">
             
             <span style="min-width:0;display:flex;flex-direction:column;gap:2px;position:relative;z-index:1">
               <span class="plq-titre">DUEL</span>
-              <span class="plq-sous">Contre un ami, à distance</span>
+              <span class="plq-sous">Indisponible dans ce test Solo</span>
             </span>
           </button>
         </div>
@@ -17759,8 +17790,8 @@ function _demoPas(){
     });
     // À nous d'ouvrir un pilier — logique de Bolito.
     if(j.phase==="choixBase" && !j.b1 && !j.b2){
-      var choix=bolitoPilier(j.mainRepJ1, null);
-      if(choix){ try{ G.choisirBase(choix); }catch(e){} }
+      var choix=bolitoCarte(j.mainRepJ1,null);
+      if(choix){ try{ G.jouerDirect(choix.id); }catch(e){} }
       _demoProchain(2200);          // choisir son pilier demande réflexion
       return;
     }
@@ -18601,8 +18632,8 @@ function _marquerCoachVu(phase){ try{ var a=_coachVus(); if(a.indexOf(phase)<0){
 function coachOnboarding(phase){
   try{ if(localStorage.getItem("equilibre_onboarding_fait")) return ""; }catch(e){ return ""; }
   var tips={
-    choixBase:"🎯 À toi d'attaquer ! Touche un pilier pour le jouer — l'IA devra répondre avec un pilier différent.",
-    iaChoisitBase:"↩️ L'IA a joué un pilier. Réponds avec une carte d'un pilier DIFFÉRENT (touche-la) : la plus forte remporte la manche !"
+    choixBase:"À toi d'attaquer : touche directement une carte. L'IA répond à sa combinaison.",
+    iaChoisitBase:"L’IA a joué une carte. Réponds directement avec une carte de la même combinaison."
   };
   var t=tips[phase];
   if(!t) return "";
@@ -18629,6 +18660,7 @@ function coachOnboarding(phase){
 
 function renderJeu(app){
   const j=S.jeu;
+  if(j.phase==="iaChoisitBase"){ G.ouvrirDirectIA(); return; }
   const iaPr=IA_PROFILS[S.diff]||IA_PROFILS.Intermédiaire;
   const validesJ1=validesAvecSpeciales(j);
   const autresJ1=j.cb?j.mainRepJ1.filter(c=>c.combo!==j.cb):j.mainRepJ1;
@@ -18652,27 +18684,8 @@ function renderJeu(app){
 
   // Phase : Sélection cartes (déjà gérée séparément)
   if(j.phase==="choixBase"){
-    // Pilier d'attaque CONSEILLÉ : celui dont tu tiens le meilleur combo (meilleure carte, puis total).
-    var _suggForce=null,_suggFScore=-1;
-    PILIERS.forEach(function(p){
-      var cs=j.mainRepJ1.filter(function(c){return c.combo.includes(p);});
-      if(!cs.length) return;
-      var mx=0,s=0; cs.forEach(function(c){var v=c.pts||0; s+=v; if(v>mx)mx=v;});
-      var sc=mx*1000+s;
-      if(sc>_suggFScore){ _suggFScore=sc; _suggForce=p; }
-    });
-    content=`
-      <div class="pillar-cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:min(8px,2vw);justify-items:center;margin-bottom:12px;width:100%">
-        ${PILIERS.map(p=>{
-          const nbCom=j.mainRepJ1.filter(c=>c.combo.includes(p)).length;
-          const bloque=nbCom===0;
-          const sug=(!bloque && p===_suggForce);
-          return`<div style="display:flex;flex-direction:column;align-items:center;gap:4px${bloque?';opacity:0.3;filter:grayscale(0.75)':''}">
-            ${bloque?`<div style="cursor:not-allowed">${pilierSphere(p,{size:"sm"})}</div>`:`<div${sug?' id="cible-guide"':''}>${pilierSphere(p,{size:"sm",onClick:`AUDIO.sfxClickUnique();G.choisirBase('${p}')`})}</div>`}
-          </div>`;
-        }).join("")}
-      </div>
-      ${aperçuMain(j.mainRepJ1,j.mainJokJ1)}`;
+    content=`<div style="text-align:center;color:var(--goldL);font-weight:700;margin-bottom:9px">À toi de jouer · touche une carte</div>
+      ${aperçuMain(j.mainRepJ1,j.mainJokJ1,true)}`;
   }
   else if(j.phase==="j1AChoisi"){
     content=`<div class="fade">
@@ -18692,53 +18705,6 @@ function renderJeu(app){
       </div>
       <div style="font-size:12px;color:var(--gold);font-weight:700;font-family:'Cinzel',serif">🤖 ${iaPr.nom} choisit sa réponse…</div>
     </div>`;
-  }
-  else if(j.phase==="iaChoisitBase"){
-    // Pilier de réponse CONSEILLÉ : celui dont le combo (avec le pilier attaqué j.b2) a les
-    // meilleures cartes (meilleure carte d'abord, puis meilleur total).
-    var _suggP=null,_suggScore=-1;
-    PILIERS.forEach(function(p){
-      if(p===j.b2) return;
-      var cs=j.mainRepJ1.filter(function(c){return c.combo===mkCombo(p,j.b2);});
-      if(!cs.length) return;
-      var mx=0,s=0; cs.forEach(function(c){var v=c.pts||0; s+=v; if(v>mx)mx=v;});
-      var sc=mx*1000+s;
-      if(sc>_suggScore){ _suggScore=sc; _suggP=p; }
-    });
-    content=`<div class="fade">
-      <div style="text-align:center;margin-bottom:12px">
-        ${_suggP?`<div style="display:inline-block;margin-top:7px;font-size:12px;font-weight:700;color:var(--goldL);background:rgba(240,208,96,0.12);border:1px solid rgba(240,208,96,0.45);border-radius:20px;padding:4px 14px;box-shadow:0 0 18px rgba(240,208,96,0.25)">⭐ Meilleure réponse : ${emblemeMini(_suggP,15)} ${_suggP}</div>`:""}
-      </div>
-      <!-- 4 piliers : IA en grand et lumineuse, 3 autres cliquables -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:min(6px,1.5vw);width:100%;margin-bottom:12px">
-        ${PILIERS.map(p=>{
-          const potCombo=mkCombo(p,j.b2);
-          const nb=j.mainRepJ1.filter(c=>c.combo===potCombo).length;
-          const isIA=p===j.b2;
-          const stP=PILIER[p]||{accent:"#888"};
-          return`<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-            ${isIA
-              // Le pilier ouvert par l'IA : un filet de lumière très fin, à sa
-              // couleur, pour qu'on voie tout de suite lequel elle a joué.
-              ? `<div class="pilier-ia" style="--acc:${stP.accent}">${pilierSphere(p,{size:"sm",played:true})}</div>`
-              : `<div${p===_suggP?' id="cible-guide"':''}>${pilierSphere(p,{size:"sm",onClick:`G.j1RepondIA('${p}')`})}</div>`
-            }
-            ${isIA
-              ? `<div style="font-size:9px;font-weight:900;color:${stP.accent};
-                  background:${stP.accent}22;border:1px solid ${stP.accent}66;
-                  border-radius:8px;padding:3px 10px;letter-spacing:1px">
-                  ✦ IA A JOUÉ</div>`
-              : `<div style="font-size:9px;font-weight:700;color:${p===_suggP?'var(--goldL)':(nb>0?"var(--green)":"var(--red)")};
-                  background:${p===_suggP?'rgba(240,208,96,0.16)':(nb>0?"rgba(69,201,122,0.1)":"rgba(224,85,85,0.1)")};
-                  border-radius:8px;padding:2px 7px;
-                  border:1px solid ${p===_suggP?'rgba(240,208,96,0.55)':(nb>0?"rgba(69,201,122,0.3)":"rgba(224,85,85,0.3)")}">
-                  ${p===_suggP?'✨ '+nb+' ✓':(nb>0?nb+" ✓":"0 ✗")}</div>`
-            }
-          </div>`;
-        }).join("")}
-      </div>
-    </div>
-      ${aperçuMain(j.mainRepJ1,j.mainJokJ1)}`;
   }
   else if(j.phase==="afficheBases"){
     const stIA=PILIER[j.b2]||{accent:"#888",icon:"?"};
@@ -19176,7 +19142,7 @@ function majBanniere(sw){
   };
 }
 
-if("serviceWorker" in navigator &&
+if(false && "serviceWorker" in navigator &&
    (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
 
   var _majRechargee=false;
@@ -19213,16 +19179,6 @@ if("serviceWorker" in navigator &&
   });
 }
 </script>
-<script>
-/* KHALAM — suivi d’audience interne (sans GPS, ni adresse IP conservée). */
-(function(){try{if(!window.crypto||!crypto.getRandomValues)return;var game="tonequilibre",endpoint='https://app.khalam.app/api/game-analytics',key='khalam_game_device',id=localStorage.getItem(key);if(!/^[a-f0-9]{64}$/.test(id||'')){id=Array.from(crypto.getRandomValues(new Uint8Array(32)),function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem(key,id)}var installed=function(){var yes=navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(function(x){return matchMedia('(display-mode: '+x+')').matches});if(yes)localStorage.setItem('khalam_game_installed','1');return yes||localStorage.getItem('khalam_game_installed')==='1'||(window.avIsInstalled?.()===true)};var ua=navigator.userAgent,device=/iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Ordinateur';var busy=false,last=0;function mode(){if(game!=='atoutvie')return 'jeu';if(location.pathname.endsWith('accueil.html'))return 'accueil';if(location.pathname.endsWith('online.html'))return 'en ligne';return 'solo'}async function send(force){if(busy||document.hidden||!navigator.onLine||(!force&&Date.now()-last<25000))return;busy=true;last=Date.now();try{var region='';try{region=new Intl.Locale(navigator.language).region||''}catch(_){}await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jeu:game,id:id,nom:game==='atoutvie'?(localStorage.getItem('atoutvie_nom_joueur')||''):'',zone:Intl.DateTimeFormat().resolvedOptions().timeZone,region:region,appareil:device,installe:!!installed(),mode:mode()}),signal:AbortSignal.timeout(12000)})}catch(_){}finally{busy=false}}window.addEventListener('appinstalled',function(){localStorage.setItem('khalam_game_installed','1');send(true)});window.addEventListener('online',function(){send(true)});document.addEventListener('visibilitychange',function(){if(!document.hidden)send(true)});setInterval(send,30000);send(true)}catch(_){}})();
-</script>
-<script src="duel-presence.js?v=1"></script>
-<script>
-KhalamDuel.init({game:'tonequilibre',name:()=>S.nom,setName:n=>{S.nom=n;sauvegarder()},busy:()=>!!DUEL.peer||['duel_connecting','duel_lobby','duel_jeu','duel_resultat'].includes(S.ecran),
-host:(room,ready,joined,failed)=>{try{sauvegarder()}catch{} DUEL.creerSalle(room,ready,joined,failed)},
-guest:(room,joined,failed)=>{try{sauvegarder()}catch{} DUEL.rejoindre(room,joined,failed)},
-abort:()=>{if(!DUEL._partieEngagee()){DUEL._quitVolontaire=true;DUEL._reset();S.ecran='duel_menu';render()}}});
-</script>
+<!-- Prototype isolé : pas de télémétrie ni de présence de production. -->
 </body>
 </html>
