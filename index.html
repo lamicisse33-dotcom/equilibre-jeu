@@ -57,7 +57,7 @@
 <style>html,body{background:#07040f;margin:0}/* Tapis de la maquette validée : les cartes restent des éléments interactifs. */
 .main-table{background-image:url('table-equilibre.webp') !important;}
 .pilier-card{min-width:0 !important;}
-</style>
+html,body{min-height:100vh;min-height:100dvh;}\n</style>
 <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src * 'self' 'unsafe-inline' 'unsafe-eval'; connect-src * 'self'; img-src * 'self' data: blob:; style-src * 'self' 'unsafe-inline';"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -19093,8 +19093,8 @@ function renderJeu(app){
       localStorage.setItem("equilibre_install_relance",_relance);
     }
   }catch(e){}
-  function dejaVu(){ try{ return !!localStorage.getItem("equilibre_install_vu"); }catch(e){ return true; } }
-  function marquerVu(){ try{ localStorage.setItem("equilibre_install_vu","1"); }catch(e){} }
+  function dejaVu(){ try{ return !!sessionStorage.getItem("equilibre_install_vu"); }catch(e){ return false; } }
+  function marquerVu(){ try{ sessionStorage.setItem("equilibre_install_vu","1"); }catch(e){} }
   function fermer(){ var b=document.getElementById("install-banner"); if(b&&b.parentNode) b.parentNode.removeChild(b); }
   function banniere(html){
     if(document.getElementById("install-banner")) return;
@@ -19122,6 +19122,21 @@ function renderJeu(app){
   var ua=navigator.userAgent||"";
   var estIOS=/iphone|ipad|ipod/i.test(ua) && !window.MSStream;
   var estSafari=/^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(ua);
+  // Android sans beforeinstallprompt (navigateurs OEM / versions anciennes) :
+  // ne pas masquer l'installation ; afficher les étapes manuelles.
+  var estAndroid=/Android/i.test(ua);
+  var estAutreMobile=/iPhone|iPad|iPod|Android/i.test(ua);
+  if(!estStandalone()&&!dejaVu()&&(!estIOS||!estSafari)){
+    setTimeout(function(){
+      if(document.getElementById("install-banner")||deferred||estStandalone()||dejaVu()) return;
+      var detail=estIOS
+        ? "Ouvrez cette page dans Safari, puis Partager ⬆️ → Sur l’écran d’accueil."
+        : estAndroid
+          ? "Ouvrez le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil »."
+          : "Utilisez l’icône d’installation dans la barre d’adresse ou le menu du navigateur.";
+      banniere('<div style="font-size:24px">📲</div><div style="flex:1;font-size:12px;color:var(--text);line-height:1.45"><strong style="color:var(--goldL)">Installer ÉQUILIBRE</strong><br>'+detail+'</div><div onclick="__installPlusTard()" style="font-size:14px;color:var(--muted);cursor:pointer;padding:2px 4px">✕</div>');
+    },6000);
+  }
   if(estIOS && estSafari && !estStandalone() && !dejaVu()){
     setTimeout(function(){ banniere(
       '<div style="font-size:26px">📲</div>'
